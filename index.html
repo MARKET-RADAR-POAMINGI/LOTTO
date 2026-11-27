@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lotto Italia — Analisi e Previsioni</title>
+<style>
+:root{
+  --navy:#0b1a2b; --navy2:#122a42; --navy3:#1b3a58;
+  --gold:#d9a521; --gold2:#f0c14b;
+  --cream:#f6f2e9; --paper:#fbf9f4;
+  --ink:#0b1a2b; --muted:#6b7c8f; --line:#e2dccd;
+  --green:#1f8a70; --red:#b3261e; --amber:#b8860b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--paper); color:var(--ink); -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0;font-weight:700;letter-spacing:-.01em}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+.hidden{display:none !important}
+
+/* ---------- LOGIN ---------- */
+#loginView{
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(217,165,33,.16), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(31,138,112,.14), transparent 45%),
+    var(--navy);
+  padding:24px;
+}
+.login-card{
+  width:100%; max-width:430px; background:var(--cream); border-radius:18px;
+  padding:34px 30px 28px; box-shadow:0 30px 70px rgba(0,0,0,.45);
+  border-top:5px solid var(--gold);
+}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.brand-mark{
+  width:44px;height:44px;border-radius:12px;background:var(--navy);
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+}
+.brand-mark span{color:var(--gold);font-weight:800;font-size:19px;letter-spacing:-1px}
+.brand h1{font-size:20px;line-height:1.15}
+.brand p{margin:2px 0 0;font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.login-sub{font-size:13.5px;color:#4a5a6b;margin:16px 0 20px;line-height:1.5}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12px;font-weight:600;color:#3d4d5e;margin-bottom:5px;letter-spacing:.02em}
+.field input{
+  width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:9px;
+  background:#fff;font-size:14.5px;color:var(--ink);transition:border-color .15s;
+}
+.field input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,165,33,.15)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:11px 18px;border-radius:9px;border:none;font-size:14px;font-weight:650;
+  transition:transform .08s, filter .15s;
+}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--navy);color:#fff;width:100%}
+.btn-primary:hover{filter:brightness(1.18)}
+.btn-gold{background:var(--gold);color:#2a1f00}
+.btn-gold:hover{filter:brightness(1.07)}
+.btn-ghost{background:transparent;color:var(--navy);border:1.5px solid var(--line)}
+.btn-ghost:hover{background:#efeade}
+.btn-sm{padding:7px 12px;font-size:12.5px;border-radius:7px}
+.login-alt{margin-top:14px;text-align:center;font-size:13px;color:var(--muted)}
+.login-alt a{color:var(--navy);font-weight:650;text-decoration:none;border-bottom:1.5px solid var(--gold)}
+.login-note{
+  margin-top:18px;padding:11px 13px;background:#efeade;border-radius:9px;
+  font-size:11.5px;line-height:1.5;color:#5a6a7a;border-left:3px solid var(--gold);
+}
+.msg{font-size:13px;padding:9px 12px;border-radius:8px;margin-bottom:12px;display:none}
+.msg.err{display:block;background:#fdecea;color:#8c1d18;border-left:3px solid var(--red)}
+.msg.ok{display:block;background:#e6f4ef;color:#0f5c48;border-left:3px solid var(--green)}
+.demo-hint{font-size:11.5px;color:var(--muted);margin-top:10px;text-align:center;line-height:1.5}
+.demo-hint code{background:#e8e2d4;padding:1px 5px;border-radius:4px;font-size:11px;color:#3d4d5e}
+
+/* ---------- APP SHELL ---------- */
+#appView{min-height:100vh;display:flex;flex-direction:column}
+.topbar{
+  background:var(--navy);color:#fff;padding:0 20px;display:flex;align-items:center;
+  gap:16px;height:60px;flex:0 0 auto;position:sticky;top:0;z-index:40;
+  box-shadow:0 2px 14px rgba(11,26,43,.22);
+}
+.topbar .brand-mark{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.08)}
+.topbar .brand-mark span{font-size:15px}
+.topbar h1{font-size:15.5px;color:#fff}
+.topbar .sub{font-size:10.5px;color:#8fa6bd;letter-spacing:.08em;text-transform:uppercase;margin-top:1px}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.user-chip{
+  display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);
+  padding:5px 11px 5px 6px;border-radius:20px;font-size:12.5px;color:#dbe6f0;
+}
+.avatar{
+  width:24px;height:24px;border-radius:50%;background:var(--gold);color:#2a1f00;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;
+}
+.logout{background:transparent;border:1px solid rgba(255,255,255,.22);color:#c9d8e6;
+  padding:6px 12px;border-radius:7px;font-size:12px}
+.logout:hover{background:rgba(255,255,255,.1)}
+
+.nav{background:#fff;border-bottom:1px solid var(--line);padding:0 20px;display:flex;gap:2px;overflow-x:auto;flex:0 0 auto}
+.nav button{
+  background:none;border:none;padding:14px 15px;font-size:13.5px;font-weight:600;color:var(--muted);
+  border-bottom:2.5px solid transparent;white-space:nowrap;
+}
+.nav button:hover{color:var(--navy)}
+.nav button.active{color:var(--navy);border-bottom-color:var(--gold)}
+
+main{flex:1;padding:22px 20px 60px;max-width:1280px;width:100%;margin:0 auto}
+.view{display:none}
+.view.active{display:block}
+
+/* ---------- CARDS / GRID ---------- */
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.card{
+  background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;
+  box-shadow:0 1px 3px rgba(11,26,43,.04);
+}
+.card h3{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:12px;font-weight:700}
+.stat-big{font-size:27px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.stat-sub{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.45}
+.section-title{display:flex;align-items:baseline;gap:10px;margin:26px 0 13px;flex-wrap:wrap}
+.section-title h2{font-size:18px}
+.section-title .hint{font-size:12.5px;color:var(--muted)}
+
+/* ---------- BALLS ---------- */
+.balls{display:flex;flex-wrap:wrap;gap:7px}
+.ball{
+  width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:750;font-size:14px;background:var(--cream);color:var(--navy);
+  border:1.5px solid var(--line);flex:0 0 auto;
+}
+.ball.sm{width:30px;height:30px;font-size:12px;border-width:1px}
+.ball.hit{background:var(--green);color:#fff;border-color:var(--green)}
+.ball.pred{background:#fff;border:2px solid var(--gold);color:#7a5c00}
+.ball.gold{background:var(--gold);color:#2a1f00;border-color:var(--gold)}
+
+/* ---------- TABLES ---------- */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:11px;border:1px solid var(--line);background:#fff}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}
+th{
+  text-align:left;padding:10px 12px;background:#f2eee3;font-size:11px;text-transform:uppercase;
+  letter-spacing:.06em;color:#5a6a7a;font-weight:700;white-space:nowrap;position:sticky;top:0;
+}
+td{padding:9px 12px;border-top:1px solid #f0ece1;white-space:nowrap}
+tbody tr:hover{background:#faf8f2}
+td.num{font-variant-numeric:tabular-nums}
+.mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+/* ---------- PREDICTION ---------- */
+.pred-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #f2eee3}
+.pred-row:last-child{border-bottom:none}
+.pred-rank{width:22px;font-size:11.5px;color:var(--muted);font-weight:700;text-align:right;flex:0 0 auto}
+.pred-bar{flex:1;height:7px;background:#f0ece1;border-radius:4px;overflow:hidden;min-width:40px}
+.pred-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:4px}
+.pred-val{font-size:11.5px;color:var(--muted);width:52px;text-align:right;flex:0 0 auto;font-variant-numeric:tabular-nums}
+
+/* ---------- HEATMAP ---------- */
+.heat{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:520px}
+.heat div{
+  aspect-ratio:1;border-radius:5px;display:flex;align-items:center;justify-content:center;
+  font-size:10.5px;font-weight:700;color:#fff;
+}
+
+/* ---------- MISC ---------- */
+.pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.02em}
+.pill.green{background:#e6f4ef;color:#0f5c48}
+.pill.red{background:#fdecea;color:#8c1d18}
+.pill.gold{background:#fdf3d8;color:#7a5c00}
+.pill.grey{background:#eef1f4;color:#5a6a7a}
+.note{
+  background:#fdf8e8;border:1px solid #f0e2b8;border-left:4px solid var(--gold);
+  border-radius:9px;padding:13px 15px;font-size:12.5px;line-height:1.6;color:#5a4a1a;margin:14px 0;
+}
+.note strong{color:#3d3208}
+.note.warn{background:#fdf0ee;border-color:#f3cfc9;border-left-color:var(--red);color:#7a2a22}
+.note.warn strong{color:#5c1a14}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar select,.toolbar input{
+  padding:8px 11px;border:1.5px solid var(--line);border-radius:8px;background:#fff;font-size:13px;color:var(--ink);
+}
+.toolbar label{font-size:12px;font-weight:650;color:#4a5a6b}
+.log{background:#0b1a2b;color:#a8c4dc;border-radius:10px;padding:14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.7;max-height:260px;overflow:auto}
+.log .ok{color:#6ee7b7}
+.log .err{color:#fca5a5}
+.log .info{color:#93c5fd}
+footer{text-align:center;font-size:11.5px;color:var(--muted);padding:26px 20px 40px;line-height:1.7;max-width:900px;margin:0 auto}
+
+@media (max-width:900px){
+  .g3,.g2{grid-template-columns:1fr}
+  main{padding:16px 13px 50px}
+  .topbar{padding:0 13px;gap:10px}
+  .topbar h1{font-size:13.5px}
+  .topbar .sub{display:none}
+  .user-chip span.uname{display:none}
+  .nav{padding:0 8px}
+  .nav button{padding:12px 11px;font-size:12.5px}
+  .stat-big{font-size:23px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginView">
+  <div class="login-card">
+    <div class="brand">
+      <div class="brand-mark"><span>90</span></div>
+      <div>
+        <h1>Lotto Italia</h1>
+        <p>Analisi &amp; Previsioni</p>
+      </div>
+    </div>
+    <p class="login-sub" id="loginSub">Accedi per consultare l'archivio storico completo delle estrazioni e le previsioni probabilistiche.</p>
+
+    <div class="msg" id="loginMsg"></div>
+
+    <form id="loginForm" autocomplete="on">
+      <div class="field">
+        <label for="liEmail">Email</label>
+        <input type="email" id="liEmail" placeholder="nome@esempio.it" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="liPass">Password</label>
+        <input type="password" id="liPass" placeholder="••••••••" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary" id="loginBtn">Accedi</button>
+    </form>
+
+    <div class="login-alt">
+      <span id="switchText">Non hai un accesso?</span>
+      <a href="#" id="switchMode">Crea un account</a>
+    </div>
+
+    <div class="demo-hint">
+      Account dimostrativo: <code>demo@lotto.it</code> · <code>lotto2026</code>
+    </div>
+
+    <div class="login-note">
+      <strong>Accesso locale.</strong> Le credenziali vengono salvate solo in questo browser (hash locale), non vengono inviate a nessun server. Cancellando i dati del sito l'accesso viene rimosso.
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="appView" class="hidden">
+  <div class="topbar">
+    <div class="brand-mark"><span>90</span></div>
+    <div>
+      <h1>Lotto Italia</h1>
+      <div class="sub">Analisi &amp; Previsioni</div>
+    </div>
+    <div class="topbar-right">
+      <div class="user-chip">
+        <div class="avatar" id="avatar">?</div>
+        <span class="uname" id="userEmail">—</span>
+      </div>
+      <button class="logout" id="logoutBtn">Esci</button>
+    </div>
+  </div>
+
+  <div class="nav" id="nav">
+    <button data-view="dash" class="active">Cruscotto</button>
+    <button data-view="pred">Previsioni</button>
+    <button data-view="arch">Archivio</button>
+    <button data-view="stats">Statistiche</button>
+    <button data-view="update">Aggiornamento</button>
+    <button data-view="method">Metodo</button>
+  </div>
+
+  <main>
+    <!-- CRUSCOTTO -->
+    <section class="view active" id="view-dash">
+      <div class="grid g3" id="dashCards"></div>
+
+      <div class="section-title">
+        <h2>Ultima estrazione</h2>
+        <span class="hint" id="lastDrawHint"></span>
+      </div>
+      <div class="card" id="lastDrawCard"></div>
+
+      <div class="section-title">
+        <h2>Previsione per la prossima estrazione</h2>
+        <span class="hint">Numeri con il punteggio più alto, ruota per ruota</span>
+      </div>
+      <div class="card" id="dashPred"></div>
+    </section>
+
+    <!-- PREVISIONI -->
+    <section class="view" id="view-pred">
+      <div class="toolbar">
+        <label for="predWheel">Ruota</label>
+        <select id="predWheel"></select>
+        <label for="predTop">Numeri da mostrare</label>
+        <select id="predTop">
+          <option value="5">5</option>
+          <option value="10" selected>10</option>
+          <option value="15">15</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" id="predCsv">Esporta CSV</button>
+      </div>
+
+      <div class="grid g2">
+        <div class="card">
+          <h3>Classifica probabilistica</h3>
+          <div id="predList"></div>
+        </div>
+        <div class="card">
+          <h3>Giocate suggerite</h3>
+          <div id="predPlays"></div>
+        </div>
+      </div>
+
+      <div class="note" id="predNote"></div>
+
+      <div class="section-title">
+        <h2>Verifica storica (backtest)</h2>
+        <span class="hint">La previsione calcolata prima di ogni estrazione, confrontata con l'esito reale</span>
+      </div>
+      <div class="card">
+        <div id="backtestSummary" style="margin-bottom:14px"></div>
+        <div class="tbl-wrap">
+          <table id="backtestTable">
+            <thead><tr><th>Data</th><th>Conc.</th><th>Previsti (top 10)</th><th>Estratti</th><th>Centrati</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHIVIO -->
+    <section class="view" id="view-arch">
+      <div class="toolbar">
+        <label for="archYear">Anno</label>
+        <select id="archYear"></select>
+        <label for="archWheel">Ruota</label>
+        <select id="archWheel"></select>
+        <label for="archSearch">Cerca numero</label>
+        <input type="number" id="archSearch" min="1" max="90" placeholder="es. 42" style="width:110px">
+        <span class="pill grey" id="archCount">—</span>
+      </div>
+      <div class="tbl-wrap">
+        <table id="archTable">
+          <thead><tr><th>Data</th><th>Conc.</th><th>Numeri estratti</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- STATISTICHE -->
+    <section class="view" id="view-stats">
+      <div class="toolbar">
+        <label for="statWheel">Ruota</label>
+        <select id="statWheel"></select>
+        <label for="statFrom">Dal</label>
+        <select id="statFrom">
+          <option value="0">Tutta la storia</option>
+          <option value="2005">Dal 2005</option>
+          <option value="2000">Dal 2000</option>
+          <option value="1990">Dal 1990</option>
+          <option value="1950">Dal 1950</option>
+        </select>
+      </div>
+
+      <div class="grid g3" id="statCards"></div>
+
+      <div class="section-title"><h2>Frequenza dei 90 numeri</h2><span class="hint">Più scuro = più frequente</span></div>
+      <div class="card"><div class="heat" id="heat"></div></div>
+
+      <div class="section-title"><h2>Ritardi attuali</h2><span class="hint">Estrazioni dall'ultima uscita</span></div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table id="delayTable">
+            <thead><tr><th>#</th><th>Numero</th><th>Ritardo</th><th>Uscite</th><th>Attese</th><th>Scarto</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- AGGIORNAMENTO -->
+    <section class="view" id="view-update">
+      <div class="grid g3" id="updCards"></div>
+
+      <div class="section-title"><h2>Aggiorna i dati</h2><span class="hint">Aggiunge le nuove estrazioni a quelle già presenti</span></div>
+      <div class="card">
+        <p style="font-size:13.5px;line-height:1.65;color:#3d4d5e;margin:0 0 14px">
+          L'app controlla automaticamente la presenza di nuove estrazioni una volta ogni 7 giorni
+          all'apertura. Puoi forzare il controllo in qualsiasi momento: vengono letti i dati pubblici
+          dell'archivio storico e le estrazioni mancanti vengono aggiunte a quelle già caricate.
+        </p>
+        <div class="toolbar" style="margin-bottom:0">
+          <button class="btn btn-gold" id="updBtn">Controlla ora</button>
+          <button class="btn btn-ghost btn-sm" id="updReset">Rimuovi dati aggiunti</button>
+          <span class="pill grey" id="updStatus">Pronto</span>
+        </div>
+      </div>
+
+      <div class="section-title"><h2>Registro</h2></div>
+      <div class="log" id="updLog">In attesa.</div>
+    </section>
+
+    <!-- METODO -->
+    <section class="view" id="view-method">
+      <div class="card">
+        <h3>Come sono calcolate le previsioni</h3>
+        <div style="font-size:13.5px;line-height:1.75;color:#33414f">
+          <p style="margin-top:0">
+            Il Lotto è un'estrazione <strong>senza reimmissione</strong>: da un'urna di 90 numeri se ne
+            estraggono 5 per ciascuna ruota. Ogni estrazione è <strong>indipendente</strong> dalle precedenti.
+          </p>
+          <p>
+            La probabilità che un singolo numero esca su una ruota in una data estrazione è quindi
+            <strong>5/90 = 1/18 ≈ 5,56%</strong>, identica per tutti i 90 numeri e in ogni momento.
+            La probabilità che un numero esca almeno una volta in <em>k</em> estrazioni è
+            <strong>1 − (17/18)<sup>k</sup></strong>.
+          </p>
+          <p>
+            Le "previsioni" di questa app non modificano tali probabilità: sono una
+            <strong>classifica descrittiva</strong> costruita su due indicatori storici, combinati in un
+            punteggio:
+          </p>
+          <ul style="margin:10px 0 14px;padding-left:20px">
+            <li><strong>Ritardo standardizzato</strong> — quante estrazioni sono passate dall'ultima uscita,
+              rapportate al valore atteso (18 estrazioni) e alla sua deviazione standard (≈17,5).</li>
+            <li><strong>Scarto di frequenza</strong> — differenza tra uscite osservate e uscite attese
+              sull'intero periodo, normalizzata.</li>
+          </ul>
+          <p>
+            Punteggio = <strong>0,6 × ritardo<sub>z</sub> + 0,4 × (−frequenza<sub>z</sub>)</strong>.
+            In pratica emergono i numeri "ritardatari" e "sottofrequenti" — una lettura statistica
+            classica, non una previsione dell'esito.
+          </p>
+          <p>
+            La sezione <strong>Verifica storica</strong> ricalcola la classifica prima di ogni estrazione
+            e la confronta con l'esito reale: il numero medio di centrati si attesta sul valore atteso
+            teorico (5 × 10 / 90 ≈ 0,56 per estrazione), a conferma che nessun metodo sposta le probabilità.
+          </p>
+        </div>
+      </div>
+
+      <div class="note warn">
+        <strong>Gioco responsabile.</strong> Il Lotto è un gioco d'azzardo con margine a favore del banco.
+        Nessun sistema, nessuna statistica e nessuna previsione può aumentare la probabilità di vincita.
+        Gioca solo somme che puoi permetterti di perdere. Se il gioco non è più un divertimento,
+        rivolgiti ai servizi di supporto (in Italia: numero verde 800 558 822).
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>Fonte dei dati</h3>
+        <p style="font-size:13px;line-height:1.7;color:#3d4d5e;margin:0">
+          Archivio storico pubblico delle estrazioni del Gioco del Lotto, dalla prima estrazione
+          documentata (1871) all'ultima disponibile. Le ruote Bari, Cagliari, Firenze, Genova, Milano,
+          Napoli, Palermo, Roma, Torino e Venezia sono affiancate dalla Ruota Nazionale (attiva dal 2005).
+          Le ruote non ancora istituite in una certa epoca sono mostrate come assenti.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Lotto Italia — applicazione di analisi statistica. I dati restano in questo browser.
+    Le previsioni sono descrittive e non costituiscono alcuna garanzia di vincita.
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ================= COSTANTI ================= */
+var ALPHA = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+,-./:;=?@[]^_{}~`"\'';
+var RUOTE = ['BARI','CAGLIARI','FIRENZE','GENOVA','MILANO','NAPOLI','PALERMO','ROMA','TORINO','VENEZIA','NAZIONALE'];
+var MESI = {gen:1,feb:2,mar:3,apr:4,mag:5,giu:6,lug:7,ago:8,set:9,ott:10,nov:11,dic:12};
+var MESI_N = ['','gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+var LS_USER = 'lotto_users_v1', LS_SESS = 'lotto_session_v1', LS_DELTA = 'lotto_delta_v1', LS_CHECK = 'lotto_lastcheck_v1';
+
+/* ================= UTIL ================= */
+function $(id){ return document.getElementById(id); }
+function pad2(n){ return n<10 ? '0'+n : ''+n; }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function fmtDate(iso){
+  var p = iso.split('-');
+  return p[2] + ' ' + MESI_N[+p[1]].slice(0,3) + ' ' + p[0];
+}
+function fmtDateLong(iso){
+  var p = iso.split('-');
+  return (+p[2]) + ' ' + MESI_N[+p[1]] + ' ' + p[0];
+}
+function todayISO(){
+  var d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate());
+}
+
+/* ================= DECODIFICA DATI ================= */
+function decodeAll(blob){
+  var lines = blob.split('\n'), out = [];
+  for (var i=0;i<lines.length;i++){
+    var line = lines[i];
+    if (!line) continue;
+    var p = line.split('|');
+    if (p.length !== 3) continue;
+    var d = p[0], conc = parseInt(p[1],10) || 0, s = p[2];
+    var r = {};
+    for (var w=0; w<RUOTE.length; w++){
+      var chunk = s.substr(w*5, 5);
+      if (chunk !== '-----'){
+        var arr = [];
+        for (var k=0;k<5;k++){ arr.push(ALPHA.indexOf(chunk.charAt(k)) + 1); }
+        r[RUOTE[w]] = arr;
+      }
+    }
+    out.push({ d: d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8), n: conc, r: r });
+  }
+  return out;
+}
+
+var BASE = decodeAll(window.LOTTO_DATA || '');
+var DRAWS = BASE.slice();
+
+function loadDelta(){
+  try {
+    var raw = localStorage.getItem(LS_DELTA);
+    if (!raw) return [];
+    var arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch(e){ return []; }
+}
+function mergeDelta(){
+  var delta = loadDelta();
+  if (!delta.length) return 0;
+  var seen = {};
+  for (var i=0;i<DRAWS.length;i++) seen[DRAWS[i].d] = true;
+  var added = 0;
+  for (var j=0;j<delta.length;j++){
+    if (!seen[delta[j].d]){ DRAWS.push(delta[j]); seen[delta[j].d] = true; added++; }
+  }
+  DRAWS.sort(function(a,b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+  return added;
+}
+
+/* ================= STATISTICHE ================= */
+function wheelHistory(wheel, fromYear){
+  var out = [];
+  for (var i=0;i<DRAWS.length;i++){
+    var r = DRAWS[i];
+    if (fromYear && +r.d.slice(0,4) < fromYear) continue;
+    if (r.r[wheel]) out.push(r);
+  }
+  return out;
+}
+
+function computeStats(wheel, fromYear){
+  var hist = wheelHistory(wheel, fromYear);
+  var freq = new Array(91).fill(0);
+  var last = new Array(91).fill(-1);
+  for (var i=0;i<hist.length;i++){
+    var nums = hist[i].r[wheel];
+    for (var k=0;k<nums.length;k++){
+      freq[nums[k]]++;
+      last[nums[k]] = i;
+    }
+  }
+  var n = hist.length;
+  var delay = new Array(91).fill(0);
+  for (var x=1;x<=90;x++){
+    delay[x] = last[x] < 0 ? n : (n - 1 - last[x]);
+  }
+  var expected = n * 5 / 90;
+  // chi-quadro
+  var chi = 0;
+  for (var y=1;y<=90;y++){
+    var e = expected;
+    if (e > 0) chi += Math.pow(freq[y]-e, 2) / e;
+  }
+  return { hist: hist, n: n, freq: freq, delay: delay, expected: expected, chi: chi };
+}
+
+var P = 5/90;                 // probabilità di uscita di un numero su una ruota
+var MEAN_DELAY = 1/P;         // 18
+var SD_DELAY = Math.sqrt((1-P)/(P*P)); // ~17.49
+
+function predict(wheel, uptoIndex, topN){
+  // uptoIndex = indice (escluso) dell'estrazione da prevedere, su DRAWS
+  var freq = new Array(91).fill(0);
+  var last = new Array(91).fill(-1);
+  var n = 0;
+  for (var i=0;i<uptoIndex;i++){
+    var r = DRAWS[i];
+    if (!r.r[wheel]) continue;
+    n++;
+    var nums = r.r[wheel];
+    for (var k=0;k<nums.length;k++){ freq[nums[k]]++; last[nums[k]] = n-1; }
+  }
+  var expected = n * P;
+  var scored = [];
+  for (var x=1;x<=90;x++){
+    var delay = last[x] < 0 ? n : (n - 1 - last[x]);
+    var zDelay = (delay - MEAN_DELAY) / SD_DELAY;
+    var sdFreq = Math.sqrt(Math.max(expected * (1-P), 0.0001));
+    var zFreq = (freq[x] - expected) / sdFreq;
+    var score = 0.6 * zDelay + 0.4 * (-zFreq);
+    scored.push({ n: x, score: score, delay: delay, freq: freq[x], zDelay: zDelay, zFreq: zFreq });
+  }
+  scored.sort(function(a,b){ return b.score - a.score; });
+  return { list: scored.slice(0, topN || 10), all: scored, n: n, expected: expected };
+}
+
+// probabilità che almeno uno dei k numeri scelti esca nei 5 estratti
+function probAtLeastOne(k){
+  var pNone = 1;
+  for (var i=0;i<5;i++){ pNone *= (90 - k - i) / (90 - i); }
+  return 1 - pNone;
+}
+
+/* ================= LOGIN ================= */
+async function sha256(str){
+  if (window.crypto && window.crypto.subtle && window.isSecureContext){
+    var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2,'0'); }).join('');
+  }
+  // fallback deterministico (contesto non sicuro)
+  var h1 = 0x811c9dc5, h2 = 0x01000193;
+  for (var i=0;i<str.length;i++){
+    h1 ^= str.charCodeAt(i); h1 = (h1 * 16777619) >>> 0;
+    h2 = ((h2 << 5) - h2 + str.charCodeAt(i)) >>> 0;
+  }
+  return 'fb' + h1.toString(16) + h2.toString(16);
+}
+
+function getUsers(){
+  try { return JSON.parse(localStorage.getItem(LS_USER) || '{}'); } catch(e){ return {}; }
+}
+function setUsers(u){ localStorage.setItem(LS_USER, JSON.stringify(u)); }
+
+var loginMode = 'login';
+
+function setLoginMode(mode){
+  loginMode = mode;
+  var isReg = mode === 'register';
+  $('loginSub').textContent = isReg
+    ? 'Crea il tuo accesso per usare l\'app su questo browser.'
+    : 'Accedi per consultare l\'archivio storico completo delle estrazioni e le previsioni probabilistiche.';
+  $('loginBtn').textContent = isReg ? 'Crea account' : 'Accedi';
+  $('switchText').textContent = isReg ? 'Hai già un accesso?' : 'Non hai un accesso?';
+  $('switchMode').textContent = isReg ? 'Accedi' : 'Crea un account';
+  $('liPass').setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
+  showMsg('loginMsg','','');
+}
+
+function showMsg(id, type, text){
+  var el = $(id);
+  el.className = 'msg' + (type ? ' ' + type : '');
+  el.textContent = text || '';
+}
+
+async function ensureDemoUser(){
+  var users = getUsers();
+  if (!users['demo@lotto.it']){
+    users['demo@lotto.it'] = { h: await sha256('lotto2026'), created: todayISO() };
+    setUsers(users);
+  }
+}
+
+async function doLogin(email, pass){
+  var users = getUsers();
+  var rec = users[email];
+  if (!rec){ showMsg('loginMsg','err','Nessun account con questa email. Crea prima un accesso.'); return; }
+  var h = await sha256(pass);
+  if (h !== rec.h){ showMsg('loginMsg','err','Password non corretta.'); return; }
+  localStorage.setItem(LS_SESS, JSON.stringify({ email: email, at: Date.now() }));
+  enterApp(email);
+}
+
+async function doRegister(email, pass){
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showMsg('loginMsg','err','Inserisci un indirizzo email valido.'); return; }
+  if (pass.length < 6){ showMsg('loginMsg','err','La password deve avere almeno 6 caratteri.'); return; }
+  var users = getUsers();
+  if (users[email]){ showMsg('loginMsg','err','Esiste già un account con questa email. Accedi.'); return; }
+  users[email] = { h: await sha256(pass), created: todayISO() };
+  setUsers(users);
+  localStorage.setItem(LS_SESS, JSON.stringify({ email: email, at: Date.now() }));
+  enterApp(email);
+}
+
+function enterApp(email){
+  $('loginView').classList.add('hidden');
+  $('appView').classList.remove('hidden');
+  $('userEmail').textContent = email;
+  $('avatar').textContent = email.charAt(0).toUpperCase();
+  boot();
+}
+
+function logout(){
+  localStorage.removeItem(LS_SESS);
+  $('appView').classList.add('hidden');
+  $('loginView').classList.remove('hidden');
+  $('liPass').value = '';
+  showMsg('loginMsg','ok','Sessione chiusa.');
+}
+
+/* ================= RENDER: CRUSCOTTO ================= */
+function nextDrawDate(){
+  // estrazioni: mar, gio, ven, sab ore 20:00
+  var d = new Date();
+  var days = [2,4,5,6];
+  for (var i=0;i<10;i++){
+    var t = new Date(d.getTime() + i*86400000);
+    if (days.indexOf(t.getDay()) >= 0){
+      if (i === 0 && d.getHours() >= 20) continue;
+      return t;
+    }
+  }
+  return d;
+}
+
+function renderDash(){
+  var last = DRAWS[DRAWS.length-1];
+  var first = DRAWS[0];
+  var nd = nextDrawDate();
+  var wheelsActive = 0;
+  for (var w=0;w<RUOTE.length;w++){ if (last.r[RUOTE[w]]) wheelsActive++; }
+
+  $('dashCards').innerHTML =
+    '<div class="card"><h3>Estrazioni in archivio</h3>' +
+      '<div class="stat-big">' + DRAWS.length.toLocaleString('it-IT') + '</div>' +
+      '<div class="stat-sub">dal ' + fmtDate(first.d) + ' al ' + fmtDate(last.d) + '</div></div>' +
+    '<div class="card"><h3>Ultima estrazione</h3>' +
+      '<div class="stat-big">' + fmtDate(last.d) + '</div>' +
+      '<div class="stat-sub">concorso n. ' + last.n + ' · ' + wheelsActive + ' ruote</div></div>' +
+    '<div class="card"><h3>Prossima estrazione</h3>' +
+      '<div class="stat-big">' + fmtDateLong(nd.getFullYear()+'-'+pad2(nd.getMonth()+1)+'-'+pad2(nd.getDate())) + '</div>' +
+      '<div class="stat-sub">ore 20:00 · ' + ['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'][nd.getDay()] + '</div></div>';
+
+  $('lastDrawHint').textContent = 'concorso n. ' + last.n;
+
+  var rows = '';
+  for (var i=0;i<RUOTE.length;i++){
+    var ru = RUOTE[i], nums = last.r[ru];
+    if (!nums) continue;
+    var balls = '';
+    for (var k=0;k<nums.length;k++){ balls += '<div class="ball sm">' + pad2(nums[k]) + '</div>'; }
+    rows += '<tr><td style="font-weight:650">' + ru + '</td><td><div class="balls">' + balls + '</div></td></tr>';
+  }
+  $('lastDrawCard').innerHTML = '<div class="tbl-wrap" style="border:none"><table style="min-width:0"><tbody>' + rows + '</tbody></table></div>';
+
+  // previsione sintetica: 3 ruote principali
+  var main = ['BARI','MILANO','ROMA'];
+  var html = '<div class="grid g3">';
+  for (var m=0;m<main.length;m++){
+    var pr = predict(main[m], DRAWS.length, 5);
+    var b = '';
+    for (var q=0;q<pr.list.length;q++){ b += '<div class="ball pred">' + pad2(pr.list[q].n) + '</div>'; }
+    html += '<div><div style="font-size:12px;font-weight:700;color:#5a6a7a;letter-spacing:.05em;margin-bottom:9px">' + main[m] + '</div><div class="balls">' + b + '</div></div>';
+  }
+  html += '</div>';
+  $('dashPred').innerHTML = html;
+}
+
+/* ================= RENDER: PREVISIONI ================= */
+function renderPred(){
+  var wheel = $('predWheel').value;
+  var topN = parseInt($('predTop').value, 10);
+  var pr = predict(wheel, DRAWS.length, topN);
+  var maxScore = pr.list.length ? Math.max.apply(null, pr.list.map(function(x){ return x.score; })) : 1;
+  var minScore = pr.list.length ? Math.min.apply(null, pr.list.map(function(x){ return x.score; })) : 0;
+  var span = Math.max(maxScore - minScore, 0.0001);
+
+  var html = '';
+  for (var i=0;i<pr.list.length;i++){
+    var it = pr.list[i];
+    var pct = 12 + 88 * ((it.score - minScore) / span);
+    html += '<div class="pred-row">' +
+      '<div class="pred-rank">' + (i+1) + '</div>' +
+      '<div class="ball sm gold">' + pad2(it.n) + '</div>' +
+      '<div class="pred-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+      '<div class="pred-val">' + it.score.toFixed(2) + '</div>' +
+      '<div class="pred-val" style="width:64px">rit. ' + it.delay + '</div>' +
+    '</div>';
+  }
+  $('predList').innerHTML = html;
+
+  var top = pr.list;
+  function ballsOf(arr){
+    var s = '';
+    for (var i=0;i<arr.length;i++){ s += '<div class="ball">' + pad2(arr[i].n) + '</div>'; }
+    return s;
+  }
+  var amb = top.slice(0,2), ter = top.slice(0,3), cin = top.slice(0,5);
+  $('predPlays').innerHTML =
+    '<div style="margin-bottom:16px"><div style="font-size:12px;font-weight:700;color:#5a6a7a;margin-bottom:8px">AMBO — ' + wheel + '</div><div class="balls">' + ballsOf(amb) + '</div></div>' +
+    '<div style="margin-bottom:16px"><div style="font-size:12px;font-weight:700;color:#5a6a7a;margin-bottom:8px">TERNO — ' + wheel + '</div><div class="balls">' + ballsOf(ter) + '</div></div>' +
+    '<div><div style="font-size:12px;font-weight:700;color:#5a6a7a;margin-bottom:8px">CINQUINA — ' + wheel + '</div><div class="balls">' + ballsOf(cin) + '</div></div>';
+
+  var pAtLeast = probAtLeastOne(topN);
+  $('predNote').innerHTML =
+    '<strong>Probabilità di riferimento.</strong> Ogni numero ha il 5,56% di uscire su questa ruota in una singola estrazione. ' +
+    'Con i ' + topN + ' numeri selezionati, la probabilità che <em>almeno uno</em> compaia nei 5 estratti è del ' +
+    (pAtLeast*100).toFixed(1) + '%. ' +
+    'Questo valore è <strong>identico per qualunque gruppo di ' + topN + ' numeri</strong>: la classifica ordina i numeri per ' +
+    'ritardo e scarto di frequenza, non ne aumenta la probabilità. Base storica: ' + pr.n.toLocaleString('it-IT') + ' estrazioni.';
+
+  renderBacktest(wheel, topN);
+}
+
+function renderBacktest(wheel, topN){
+  var N = 120;
+  var start = Math.max(1, DRAWS.length - N);
+  var rows = '', totalHits = 0, count = 0;
+  for (var i=DRAWS.length-1; i>=start; i--){
+    var r = DRAWS[i];
+    if (!r.r[wheel]) continue;
+    var pr = predict(wheel, i, topN);
+    var set = {};
+    for (var k=0;k<pr.list.length;k++) set[pr.list[k].n] = true;
+    var actual = r.r[wheel];
+    var hits = 0;
+    for (var a=0;a<actual.length;a++){ if (set[actual[a]]) hits++; }
+    totalHits += hits; count++;
+    var predBalls = '', actBalls = '';
+    for (var p=0;p<pr.list.length;p++){ predBalls += '<div class="ball sm pred">' + pad2(pr.list[p].n) + '</div>'; }
+    for (var b=0;b<actual.length;b++){
+      var isHit = set[actual[b]];
+      actBalls += '<div class="ball sm' + (isHit ? ' hit' : '') + '">' + pad2(actual[b]) + '</div>';
+    }
+    rows += '<tr><td>' + fmtDate(r.d) + '</td><td class="num">' + r.n + '</td>' +
+      '<td><div class="balls">' + predBalls + '</div></td>' +
+      '<td><div class="balls">' + actBalls + '</div></td>' +
+      '<td><span class="pill ' + (hits>0?'green':'grey') + '">' + hits + '</span></td></tr>';
+  }
+  $('backtestTable').querySelector('tbody').innerHTML = rows;
+
+  var avg = count ? totalHits / count : 0;
+  var expected = 5 * topN / 90;
+  $('backtestSummary').innerHTML =
+    '<div class="grid g3">' +
+      '<div><div class="stat-big" style="font-size:22px">' + avg.toFixed(2) + '</div><div class="stat-sub">centrati per estrazione (osservato)</div></div>' +
+      '<div><div class="stat-big" style="font-size:22px">' + expected.toFixed(2) + '</div><div class="stat-sub">centrati attesi dalla teoria</div></div>' +
+      '<div><div class="stat-big" style="font-size:22px">' + count + '</div><div class="stat-sub">estrazioni verificate</div></div>' +
+    '</div>';
+}
+
+/* ================= RENDER: ARCHIVIO ================= */
+function renderArch(){
+  var year = $('archYear').value;
+  var wheel = $('archWheel').value;
+  var search = parseInt($('archSearch').value, 10);
+  var rows = '', n = 0;
+  for (var i=DRAWS.length-1; i>=0; i--){
+    var r = DRAWS[i];
+    if (year !== 'all' && r.d.slice(0,4) !== year) continue;
+    var nums = r.r[wheel];
+    if (!nums) continue;
+    if (!isNaN(search) && search >= 1 && search <= 90 && nums.indexOf(search) < 0) continue;
+    n++;
+    if (n > 400) continue;
+    var b = '';
+    for (var k=0;k<nums.length;k++){
+      var hl = (!isNaN(search) && nums[k] === search) ? ' gold' : '';
+      b += '<div class="ball sm' + hl + '">' + pad2(nums[k]) + '</div>';
+    }
+    rows += '<tr><td>' + fmtDate(r.d) + '</td><td class="num">' + r.n + '</td><td><div class="balls">' + b + '</div></td></tr>';
+  }
+  $('archTable').querySelector('tbody').innerHTML = rows || '<tr><td colspan="3" style="color:#6b7c8f">Nessuna estrazione con questi filtri.</td></tr>';
+  $('archCount').textContent = n.toLocaleString('it-IT') + ' estrazioni' + (n > 400 ? ' (mostrate 400)' : '');
+}
+
+/* ================= RENDER: STATISTICHE ================= */
+function renderStats(){
+  var wheel = $('statWheel').value;
+  var fromYear = parseInt($('statFrom').value, 10) || 0;
+  var st = computeStats(wheel, fromYear);
+
+  var maxFreq = 0, minFreq = 1e9, maxDelay = 0, maxDelayN = 0;
+  for (var x=1;x<=90;x++){
+    if (st.freq[x] > maxFreq) maxFreq = st.freq[x];
+    if (st.freq[x] < minFreq) minFreq = st.freq[x];
+    if (st.delay[x] > maxDelay){ maxDelay = st.delay[x]; maxDelayN = x; }
+  }
+  var dof = 89;
+  var chiCrit = 113.1; // p=0.05, df=89
+  var uniform = st.chi < chiCrit;
+
+  $('statCards').innerHTML =
+    '<div class="card"><h3>Estrazioni analizzate</h3><div class="stat-big">' + st.n.toLocaleString('it-IT') + '</div>' +
+      '<div class="stat-sub">ruota ' + wheel + (fromYear ? ' · dal ' + fromYear : ' · tutta la storia') + '</div></div>' +
+    '<div class="card"><h3>Test di uniformità (χ²)</h3><div class="stat-big">' + st.chi.toFixed(1) + '</div>' +
+      '<div class="stat-sub">soglia 5% = ' + chiCrit + ' · ' +
+      (uniform ? '<span class="pill green">compatibile con uniforme</span>' : '<span class="pill red">scostamento significativo</span>') + '</div></div>' +
+    '<div class="card"><h3>Ritardo massimo</h3><div class="stat-big">' + maxDelay + '</div>' +
+      '<div class="stat-sub">numero ' + pad2(maxDelayN) + ' · attesa media 18</div></div>';
+
+  // heatmap
+  var range = Math.max(maxFreq - minFreq, 1);
+  var h = '';
+  for (var y=1;y<=90;y++){
+    var t = (st.freq[y] - minFreq) / range;
+    var light = 78 - t * 48;
+    h += '<div style="background:hsl(38 62% ' + light.toFixed(0) + '%)" title="' + y + ': ' + st.freq[y] + ' uscite">' + y + '</div>';
+  }
+  $('heat').innerHTML = h;
+
+  // tabella ritardi ordinata
+  var arr = [];
+  for (var z=1;z<=90;z++){ arr.push({ n: z, d: st.delay[z], f: st.freq[z] }); }
+  arr.sort(function(a,b){ return b.d - a.d; });
+  var rows = '';
+  for (var i=0;i<arr.length;i++){
+    var it = arr[i];
+    var diff = it.f - st.expected;
+    rows += '<tr><td class="num" style="color:#6b7c8f">' + (i+1) + '</td>' +
+      '<td><div class="ball sm">' + pad2(it.n) + '</div></td>' +
+      '<td class="num" style="font-weight:700">' + it.d + '</td>' +
+      '<td class="num">' + it.f + '</td>' +
+      '<td class="num" style="color:#6b7c8f">' + st.expected.toFixed(1) + '</td>' +
+      '<td class="num" style="color:' + (diff >= 0 ? '#1f8a70' : '#b3261e') + '">' + (diff >= 0 ? '+' : '') + diff.toFixed(1) + '</td></tr>';
+  }
+  $('delayTable').querySelector('tbody').innerHTML = rows;
+}
+
+/* ================= AGGIORNAMENTO ================= */
+function logLine(cls, text){
+  var el = $('updLog');
+  if (el.textContent === 'In attesa.') el.textContent = '';
+  var t = new Date();
+  var stamp = pad2(t.getHours()) + ':' + pad2(t.getMinutes()) + ':' + pad2(t.getSeconds());
+  var div = document.createElement('div');
+  div.className = cls;
+  div.textContent = '[' + stamp + '] ' + text;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+}
+
+function parseJina(text, year){
+  var tokens = text.replace(/\*\*/g, ' ').replace(/[|]/g, ' ').split(/\s+/).filter(Boolean);
+  var recs = [];
+  for (var i=1;i<tokens.length;i++){
+    var mon = MESI[tokens[i]];
+    if (!mon) continue;
+    var dayTok = tokens[i-1];
+    if (!/^\d{1,2}$/.test(dayTok)) continue;
+    var day = parseInt(dayTok, 10);
+    if (day < 1 || day > 31) continue;
+    // 11 ruote x 5 numeri
+    var nums = [], ok = true;
+    for (var k=1;k<=55;k++){
+      var tk = tokens[i+k];
+      if (tk === undefined){ ok = false; break; }
+      if (tk === '--'){ nums.push(null); continue; }
+      if (!/^\d{1,2}$/.test(tk)){ ok = false; break; }
+      var v = parseInt(tk, 10);
+      if (v < 1 || v > 90){ ok = false; break; }
+      nums.push(v);
+    }
+    if (!ok) continue;
+    var concTok = tokens[i+56];
+    var conc = /^\d+$/.test(concTok || '') ? parseInt(concTok, 10) : 0;
+    var r = {};
+    for (var w=0;w<RUOTE.length;w++){
+      var slice = nums.slice(w*5, w*5+5);
+      if (slice.length === 5 && slice.every(function(v){ return v !== null; })){
+        r[RUOTE[w]] = slice;
+      }
+    }
+    if (Object.keys(r).length){
+      recs.push({ d: year + '-' + pad2(mon) + '-' + pad2(day), n: conc, r: r });
+    }
+    i += 55;
+  }
+  return recs;
+}
+
+async function fetchYear(year){
+  var url = 'https://r.jina.ai/https://www.franknet.altervista.org/lotto/' + year + '.HTM';
+  var res = await fetch(url, { headers: { 'Accept': 'text/plain' } });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  var txt = await res.text();
+  return parseJina(txt, year);
+}
+
+var updating = false;
+
+async function runUpdate(manual){
+  if (updating) return;
+  updating = true;
+  var btn = $('updBtn');
+  btn.disabled = true;
+  $('updStatus').className = 'pill gold';
+  $('updStatus').textContent = 'Controllo in corso…';
+  if (manual) logLine('info', 'Avvio controllo manuale delle nuove estrazioni.');
+
+  var lastKnown = DRAWS[DRAWS.length-1].d;
+  var years = [new Date().getFullYear()];
+  var prevYear = new Date().getFullYear() - 1;
+  if (lastKnown.slice(0,4) === String(prevYear)) years.push(prevYear);
+
+  var found = [];
+  for (var i=0;i<years.length;i++){
+    try {
+      logLine('info', 'Lettura archivio ' + years[i] + '…');
+      var recs = await fetchYear(years[i]);
+      logLine('ok', years[i] + ': ' + recs.length + ' estrazioni lette.');
+      found = found.concat(recs);
+    } catch(e){
+      logLine('err', years[i] + ': lettura non riuscita (' + e.message + ').');
+    }
+  }
+
+  var seen = {};
+  for (var j=0;j<DRAWS.length;j++) seen[DRAWS[j].d] = true;
+  var fresh = [];
+  for (var k=0;k<found.length;k++){
+    if (!seen[found[k].d]){ fresh.push(found[k]); seen[found[k].d] = true; }
+  }
+
+  if (fresh.length){
+    var delta = loadDelta();
+    delta = delta.concat(fresh);
+    localStorage.setItem(LS_DELTA, JSON.stringify(delta));
+    mergeDelta();
+    logLine('ok', fresh.length + ' nuove estrazioni aggiunte (ultima: ' + fmtDate(DRAWS[DRAWS.length-1].d) + ').');
+    $('updStatus').className = 'pill green';
+    $('updStatus').textContent = fresh.length + ' nuove estrazioni';
+    refreshAll();
+  } else {
+    logLine('info', 'Nessuna nuova estrazione: archivio già aggiornato al ' + fmtDate(lastKnown) + '.');
+    $('updStatus').className = 'pill grey';
+    $('updStatus').textContent = 'Già aggiornato';
+  }
+
+  localStorage.setItem(LS_CHECK, String(Date.now()));
+  renderUpdCards();
+  updating = false;
+  btn.disabled = false;
+}
+
+function renderUpdCards(){
+  var last = DRAWS[DRAWS.length-1];
+  var delta = loadDelta();
+  var lastCheck = parseInt(localStorage.getItem(LS_CHECK) || '0', 10);
+  var checkTxt = lastCheck ? new Date(lastCheck).toLocaleString('it-IT') : 'mai';
+  $('updCards').innerHTML =
+    '<div class="card"><h3>Ultima estrazione in archivio</h3><div class="stat-big">' + fmtDate(last.d) + '</div>' +
+      '<div class="stat-sub">concorso n. ' + last.n + '</div></div>' +
+    '<div class="card"><h3>Estrazioni aggiunte</h3><div class="stat-big">' + delta.length + '</div>' +
+      '<div class="stat-sub">oltre alle ' + BASE.length.toLocaleString('it-IT') + ' di base</div></div>' +
+    '<div class="card"><h3>Ultimo controllo</h3><div class="stat-big" style="font-size:16px;line-height:1.4">' + checkTxt + '</div>' +
+      '<div class="stat-sub">controllo automatico ogni 7 giorni</div></div>';
+}
+
+function maybeAutoUpdate(){
+  var lastCheck = parseInt(localStorage.getItem(LS_CHECK) || '0', 10);
+  var week = 7 * 86400000;
+  if (!lastCheck || (Date.now() - lastCheck) > week){
+    logLine('info', 'Controllo automatico settimanale avviato.');
+    runUpdate(false);
+  } else {
+    var d = new Date(lastCheck);
+    logLine('info', 'Ultimo controllo: ' + d.toLocaleString('it-IT') + '. Prossimo automatico tra ' +
+      Math.ceil((week - (Date.now()-lastCheck)) / 86400000) + ' giorni.');
+  }
+}
+
+/* ================= BOOT ================= */
+var booted = false;
+
+function fillSelects(){
+  var opts = '';
+  for (var i=0;i<RUOTE.length;i++){ opts += '<option value="' + RUOTE[i] + '">' + RUOTE[i] + '</option>'; }
+  $('predWheel').innerHTML = opts;
+  $('archWheel').innerHTML = opts;
+  $('statWheel').innerHTML = opts;
+  $('predWheel').value = 'BARI';
+  $('archWheel').value = 'BARI';
+  $('statWheel').value = 'BARI';
+
+  var years = {};
+  for (var j=0;j<DRAWS.length;j++) years[DRAWS[j].d.slice(0,4)] = true;
+  var list = Object.keys(years).sort().reverse();
+  var yo = '<option value="all">Tutti gli anni</option>';
+  for (var k=0;k<list.length;k++){ yo += '<option value="' + list[k] + '">' + list[k] + '</option>'; }
+  $('archYear').innerHTML = yo;
+  $('archYear').value = list[0];
+}
+
+function refreshAll(){
+  renderDash();
+  renderPred();
+  renderArch();
+  renderStats();
+  renderUpdCards();
+}
+
+function boot(){
+  if (booted) return;
+  booted = true;
+  mergeDelta();
+  fillSelects();
+  refreshAll();
+  maybeAutoUpdate();
+}
+
+/* ================= EVENTI ================= */
+$('switchMode').addEventListener('click', function(e){
+  e.preventDefault();
+  setLoginMode(loginMode === 'login' ? 'register' : 'login');
+});
+
+$('loginForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  var email = $('liEmail').value.trim().toLowerCase();
+  var pass = $('liPass').value;
+  if (!email || !pass){ showMsg('loginMsg','err','Compila email e password.'); return; }
+  if (loginMode === 'register') await doRegister(email, pass);
+  else await doLogin(email, pass);
+});
+
+$('logoutBtn').addEventListener('click', logout);
+
+$('nav').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-view]');
+  if (!b) return;
+  var v = b.getAttribute('data-view');
+  var btns = $('nav').querySelectorAll('button');
+  for (var i=0;i<btns.length;i++) btns[i].classList.toggle('active', btns[i] === b);
+  var views = document.querySelectorAll('.view');
+  for (var j=0;j<views.length;j++) views[j].classList.toggle('active', views[j].id === 'view-' + v);
+  if (v === 'pred') renderPred();
+  if (v === 'arch') renderArch();
+  if (v === 'stats') renderStats();
+  if (v === 'update') renderUpdCards();
+});
+
+$('predWheel').addEventListener('change', renderPred);
+$('predTop').addEventListener('change', renderPred);
+$('archYear').addEventListener('change', renderArch);
+$('archWheel').addEventListener('change', renderArch);
+$('archSearch').addEventListener('input', renderArch);
+$('statWheel').addEventListener('change', renderStats);
+$('statFrom').addEventListener('change', renderStats);
+
+$('predCsv').addEventListener('click', function(){
+  var wheel = $('predWheel').value;
+  var topN = parseInt($('predTop').value, 10);
+  var pr = predict(wheel, DRAWS.length, topN);
+  var lines = ['posizione;numero;punteggio;ritardo;uscite'];
+  for (var i=0;i<pr.list.length;i++){
+    var it = pr.list[i];
+    lines.push((i+1) + ';' + it.n + ';' + it.score.toFixed(4) + ';' + it.delay + ';' + it.freq);
+  }
+  var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'previsioni-' + wheel.toLowerCase() + '.csv';
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+});
+
+$('updBtn').addEventListener('click', function(){ runUpdate(true); });
+
+$('updReset').addEventListener('click', function(){
+  localStorage.removeItem(LS_DELTA);
+  localStorage.removeItem(LS_CHECK);
+  DRAWS = BASE.slice();
+  logLine('info', 'Dati aggiunti rimossi: ripristinato l\'archivio di base.');
+  $('updStatus').className = 'pill grey';
+  $('updStatus').textContent = 'Ripristinato';
+  fillSelects();
+  refreshAll();
+});
+
+/* ================= AVVIO ================= */
+(async function init(){
+  await ensureDemoUser();
+  var sess = null;
+  try { sess = JSON.parse(localStorage.getItem(LS_SESS) || 'null'); } catch(e){}
+  if (sess && sess.email){
+    enterApp(sess.email);
+  } else {
+    setLoginMode('login');
+  }
+})();
+
+})();
+</script>
+</body>
+</html>
