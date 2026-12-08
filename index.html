@@ -271,6 +271,10 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:26px 20px 4
     <button data-view="arch">Archivio</button>
     <button data-view="stats">Statistiche</button>
     <button data-view="update">Aggiornamento</button>
+    <button data-view="analysis">Analisi</button>
+    <button data-view="sim">Simulazione</button>
+    <button data-view="budget">Metodo &euro;10</button>
+    <button data-view="wins">Vincite 3 anni</button>
     <button data-view="method">Metodo</button>
   </div>
 
@@ -309,6 +313,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:26px 20px 4
       <div class="grid g2">
         <div class="card">
           <h3>Classifica probabilistica</h3>
+          <p style="font-size:12px;color:#6b7c8f;margin:-4px 0 12px;line-height:1.55">Ogni numero ha esattamente <strong>5,56%</strong> di uscire su questa ruota. Il punteggio ordina per ritardo e scarto di frequenza: <strong>non cambia la probabilità</strong>.</p>
           <div id="predList"></div>
         </div>
         <div class="card">
@@ -442,6 +447,12 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:26px 20px 4
             e la confronta con l'esito reale: il numero medio di centrati si attesta sul valore atteso
             teorico (5 × 10 / 90 ≈ 0,56 per estrazione), a conferma che nessun metodo sposta le probabilità.
           </p>
+          <p>
+            La sezione <strong>Analisi</strong> riporta il confronto completo: 6 strategie di selezione
+            (ritardatari, caldi, freddi, bilanciato, solo ritardo, casuale di controllo), la probabilità di
+            uscita per fascia di ritardo, il valore atteso di ogni giocata e il test χ² di uniformità per
+            ciascuna ruota. Il risultato è coerente in ogni test: <strong>nessuna strategia si distingue dal caso</strong>.
+          </p>
         </div>
       </div>
 
@@ -462,6 +473,263 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:26px 20px 4
         </p>
       </div>
     </section>
+
+    <!-- ANALISI -->
+    <section class="view" id="view-analysis">
+      <div class="note warn" id="anVerdict"></div>
+
+      <div class="section-title"><h2>Confronto strategie</h2><span class="hint">Backtest su 1.500 estrazioni per ruota, 11 ruote</span></div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table id="anStratTable">
+            <thead><tr><th>Strategia</th><th>Centrati/estr.</th><th>Atteso</th><th>Lift</th><th>IC 95%</th><th>p-value</th><th>Esito</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p style="font-size:12.5px;color:#6b7c8f;margin:12px 0 0;line-height:1.6">
+          Il <strong>lift</strong> è il rapporto tra centrati osservati e centrati attesi dal puro caso.
+          Un lift di 1,00 significa “identico al caso”. L’intervallo di confidenza al 95% indica l’incertezza:
+          se contiene 1,00, la strategia non si distingue dal caso. Il p-value è la probabilità di osservare
+          uno scostamento almeno così grande se il caso fosse l’unica spiegazione.
+        </p>
+      </div>
+
+      <div class="section-title"><h2>Il ritardo predice l’uscita?</h2><span class="hint">Probabilità di uscita per fascia di ritardo</span></div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table id="anDelayTable">
+            <thead><tr><th>Ritardo (estrazioni)</th><th>Osservazioni</th><th>P(uscita)</th><th>vs 5,56%</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-title"><h2>Valore atteso e margine del banco</h2><span class="hint">Quota ufficiale × probabilità reale</span></div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table id="anEvTable">
+            <thead><tr><th>Giocata</th><th>Probabilità</th><th>Quota</th><th>Ritorno</th><th>Margine banco</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-title"><h2>Test di uniformità per ruota</h2><span class="hint">χ² con 89 gradi di libertà</span></div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table id="anChiTable">
+            <thead><tr><th>Ruota</th><th>Estrazioni</th><th>χ²</th><th>p-value</th><th>Esito</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-title"><h2>Distribuzione dei centrati (top 10)</h2><span class="hint">Osservato vs ipergeometrica teorica</span></div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table id="anDistTable">
+            <thead><tr><th>Centrati</th><th>Osservato</th><th>Teorico</th><th>Differenza</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIMULAZIONE -->
+    <section class="view" id="view-sim">
+      <div class="note" id="simIntro">
+        <strong>Che cos'è questa simulazione.</strong> Punta su <em>ogni</em> estrazione dell'archivio storico,
+        ricalcolando a ogni estrazione i numeri scelti dal metodo dell'app (i più ritardatari), e registra quanto si sarebbe
+        speso e quanto si sarebbe vinto. Non è una previsione: è la verifica di cosa sarebbe successo davvero.
+      </div>
+
+      <div class="toolbar">
+        <label for="simWheel">Ruota</label>
+        <select id="simWheel"></select>
+        <label for="simPlay">Giocata</label>
+        <select id="simPlay">
+          <option value="estratto">Estratto (1 numero)</option>
+          <option value="ambo">Ambo (2 numeri)</option>
+          <option value="terno">Terno (3 numeri)</option>
+        </select>
+        <label for="simStake">Puntata per estrazione</label>
+        <select id="simStake">
+          <option value="0.5">€ 0,50</option>
+          <option value="1" selected>€ 1,00</option>
+          <option value="2">€ 2,00</option>
+          <option value="5">€ 5,00</option>
+          <option value="10">€ 10,00</option>
+        </select>
+        <label for="simMode">Modalità</label>
+        <select id="simMode">
+          <option value="single" selected>Puntata singola</option>
+          <option value="budget">Metodo €10 a estrazione</option>
+        </select>
+        <label for="simBudgetMethod" id="simBudgetMethodLbl" style="display:none">Schema €10</label>
+        <select id="simBudgetMethod" style="display:none">
+          <option value="copertura">Copertura ampia — 10 × €1</option>
+          <option value="bilanciato" selected>Bilanciato — 5 × €1 + ambo €5</option>
+          <option value="concentrato">Concentrato — 1 × €10</option>
+        </select>
+        <label for="simYear">Periodo</label>
+        <select id="simYear"></select>
+        <button class="btn" id="simRun" style="padding:8px 16px;border-radius:8px;border:none;background:var(--navy);color:#fff;font-size:13px;font-weight:650">Esegui simulazione</button>
+      </div>
+
+      <div class="grid g3" id="simCards"></div>
+
+      <div class="section-title"><h2>Dettaglio mensile</h2><span class="hint" id="simMonthHint"></span></div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table id="simMonthTable">
+            <thead><tr><th>Mese</th><th>Estrazioni</th><th>Puntato</th><th>Vinto</th><th>Netto</th><th>ROI</th><th>Vincite</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-title"><h2>Riepilogo annuale</h2><span class="hint">Tutti gli anni dell'archivio per questa ruota</span></div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table id="simYearTable">
+            <thead><tr><th>Anno</th><th>Estrazioni</th><th>Puntato</th><th>Vinto</th><th>Netto</th><th>ROI</th><th>Vincite</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-title"><h2>Metodo dell'app contro numeri a caso</h2><span class="hint">Stessa ruota, stessa puntata, stesse estrazioni</span></div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table id="simCmpTable">
+            <thead><tr><th>Selezione</th><th>Puntato</th><th>Vinto</th><th>Netto</th><th>ROI</th><th>Vincite</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p style="font-size:12.5px;color:#6b7c8f;margin:12px 0 0;line-height:1.6">
+          La colonna "a caso" usa gli stessi importi e le stesse estrazioni, ma sceglie i numeri con un sorteggio
+          uniforme invece che con il metodo dell'app. Se le due righe si somigliano, il metodo non sta aggiungendo nulla.
+        </p>
+      </div>
+
+      <div class="note warn" id="simVerdict"></div>
+    </section>
+
+    <!-- METODO BUDGET 10 EURO -->
+    <section class="view" id="view-budget">
+      <div class="note" id="budgetIntro">
+        <strong>Un budget fisso di &euro;10 a estrazione.</strong> Invece di puntare un euro su un solo numero,
+        questa sezione distribuisce <strong>esattamente &euro;10</strong> su ogni estrazione secondo tre schemi
+        alternativi. Il totale puntato, vinto e il saldo netto sono calcolati sui dati storici reali
+        dell'archivio, con lo stesso metodo di selezione dei numeri usato dal resto dell'app.
+      </div>
+
+      <div class="toolbar">
+        <label for="budWheel">Ruota</label>
+        <select id="budWheel"></select>
+        <label for="budMethod">Schema di puntata</label>
+        <select id="budMethod">
+          <option value="copertura">Copertura ampia &mdash; 10 numeri &times; &euro;1</option>
+          <option value="bilanciato" selected>Bilanciato &mdash; 5 &times; &euro;1 + ambo &euro;5</option>
+          <option value="concentrato">Concentrato &mdash; 1 numero &times; &euro;10</option>
+        </select>
+        <label for="budYear">Periodo</label>
+        <select id="budYear"></select>
+        <button class="btn" id="budRun" style="padding:8px 16px;border-radius:8px;border:none;background:var(--navy);color:#fff;font-size:13px;font-weight:650">Esegui</button>
+      </div>
+
+      <div class="card" id="budSheet" style="margin-bottom:16px"></div>
+
+      <div class="grid g3" id="budCards"></div>
+
+      <div class="section-title"><h2>Dettaglio mensile</h2><span class="hint" id="budMonthHint"></span></div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table id="budMonthTable">
+            <thead><tr><th>Mese</th><th>Estrazioni</th><th>Puntato</th><th>Vinto</th><th>Netto</th><th>ROI</th><th>Vincite</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-title"><h2>Riepilogo annuale</h2><span class="hint">Tutti gli anni dell'archivio per questa ruota</span></div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table id="budYearTable">
+            <thead><tr><th>Anno</th><th>Estrazioni</th><th>Puntato</th><th>Vinto</th><th>Netto</th><th>ROI</th><th>Vincite</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-title"><h2>Confronto tra i tre schemi</h2><span class="hint">Stessa ruota, stesso periodo, sempre &euro;10 a estrazione</span></div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table id="budCmpTable">
+            <thead><tr><th>Schema</th><th>Puntato</th><th>Vinto</th><th>Netto</th><th>ROI</th><th>Vincite</th><th>Vincite / 100 estrazioni</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p style="font-size:12.5px;color:#6b7c8f;margin:12px 0 0;line-height:1.6">
+          Tutti e tre gli schemi puntano la stessa somma. Cambia solo come viene divisa: pi&ugrave; numeri
+          significano vincite pi&ugrave; frequenti ma pi&ugrave; piccole, meno numeri il contrario. Il ritorno atteso
+          resta lo stesso, perch&eacute; dipende dal margine del banco, non dalla distribuzione.
+        </p>
+      </div>
+
+      <div class="note warn" id="budVerdict"></div>
+    </section>
+
+    <section class="view" id="view-wins">
+      <div class="note" id="winsIntro">
+        <strong>Vincite ruota per ruota, data per data.</strong> Per ogni estrazione degli ultimi 3 anni e per ognuna
+        delle 11 ruote, l'app sceglie i numeri con il proprio metodo (i pi&ugrave; ritardatari), li confronta con i 5 estratti
+        e registra la vincita. Il periodo parte dall'ultima estrazione in archivio e va indietro di 3 anni esatti.
+      </div>
+
+      <div class="toolbar">
+        <label for="winsPlay">Giocata</label>
+        <select id="winsPlay">
+          <option value="estratto">Estratto (1 numero)</option>
+          <option value="ambo">Ambo (2 numeri)</option>
+          <option value="terno">Terno (3 numeri)</option>
+        </select>
+        <label for="winsStake">Puntata per ruota</label>
+        <select id="winsStake">
+          <option value="0.5">&euro; 0,50</option>
+          <option value="1" selected>&euro; 1,00</option>
+          <option value="2">&euro; 2,00</option>
+          <option value="5">&euro; 5,00</option>
+        </select>
+        <label for="winsWheel">Ruota</label>
+        <select id="winsWheel"></select>
+      </div>
+
+      <div class="grid g3" id="winsCards"></div>
+
+      <div class="section-title"><h2>Riepilogo per ruota</h2><span class="hint" id="winsWheelHint"></span></div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table id="winsWheelTable">
+            <thead><tr><th>Ruota</th><th>Estrazioni</th><th>Puntato</th><th>Vinto</th><th>Netto</th><th>ROI</th><th>Vincite</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-title"><h2>Dettaglio data per data</h2><span class="hint" id="winsRowHint"></span></div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table id="winsTable">
+            <thead><tr><th>Data</th><th>Conc.</th><th>Ruota</th><th>Giocati</th><th>Estratti</th><th>Centrati</th><th>Vincita</th><th>Netto</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="winsPager" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap"></div>
+      </div>
+
+      <div class="note warn" id="winsVerdict"></div>
+    </section>
   </main>
 
   <footer>
@@ -470,6 +738,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:26px 20px 4
   </footer>
 </div>
 
+<script src="analysis.js"></script>
 <script src="data.js"></script>
 <script>
 (function(){
@@ -800,12 +1069,26 @@ function renderPred(){
     '<div><div style="font-size:12px;font-weight:700;color:#5a6a7a;margin-bottom:8px">CINQUINA — ' + wheel + '</div><div class="balls">' + ballsOf(cin) + '</div></div>';
 
   var pAtLeast = probAtLeastOne(topN);
+  var A = window.LOTTO_ANALYSIS;
+  var meas = '';
+  if (A && A.backtest_top10){
+    var row = null;
+    for (var bi=0; bi<A.backtest_top10.length; bi++){
+      if (A.backtest_top10[bi].name.indexOf('Ritardatari') === 0) row = A.backtest_top10[bi];
+    }
+    if (row){
+      meas = ' <strong>Verifica misurata:</strong> nel backtest su ' + row.draws.toLocaleString('it-IT') +
+        ' estrazioni questo metodo ha centrato in media ' + row.mean.toFixed(3) +
+        ' numeri per estrazione contro ' + row.expected.toFixed(3) + ' attesi dal caso (lift ' +
+        row.lift.toFixed(3) + ', p = ' + row.p_value.toFixed(3) + '): la differenza non è statisticamente significativa.';
+    }
+  }
   $('predNote').innerHTML =
     '<strong>Probabilità di riferimento.</strong> Ogni numero ha il 5,56% di uscire su questa ruota in una singola estrazione. ' +
     'Con i ' + topN + ' numeri selezionati, la probabilità che <em>almeno uno</em> compaia nei 5 estratti è del ' +
     (pAtLeast*100).toFixed(1) + '%. ' +
     'Questo valore è <strong>identico per qualunque gruppo di ' + topN + ' numeri</strong>: la classifica ordina i numeri per ' +
-    'ritardo e scarto di frequenza, non ne aumenta la probabilità. Base storica: ' + pr.n.toLocaleString('it-IT') + ' estrazioni.';
+    'ritardo e scarto di frequenza, non ne aumenta la probabilità. Base storica: ' + pr.n.toLocaleString('it-IT') + ' estrazioni.' + meas;
 
   renderBacktest(wheel, topN);
 }
@@ -839,12 +1122,113 @@ function renderBacktest(wheel, topN){
 
   var avg = count ? totalHits / count : 0;
   var expected = 5 * topN / 90;
+  var Ntot = 5 * count;
+  var pp = topN / 90;
+  var seTot = Math.sqrt(Ntot * pp * (1 - pp));
+  var seMean = count ? seTot / count : 0;
+  var lo = avg - 1.96 * seMean, hi = avg + 1.96 * seMean;
+  var zz = seMean > 0 ? (avg - expected) / seMean : 0;
+  var pval = 2 * (1 - normCdf(Math.abs(zz)));
+  var sig = pval < 0.05;
   $('backtestSummary').innerHTML =
     '<div class="grid g3">' +
-      '<div><div class="stat-big" style="font-size:22px">' + avg.toFixed(2) + '</div><div class="stat-sub">centrati per estrazione (osservato)</div></div>' +
-      '<div><div class="stat-big" style="font-size:22px">' + expected.toFixed(2) + '</div><div class="stat-sub">centrati attesi dalla teoria</div></div>' +
+      '<div><div class="stat-big" style="font-size:22px">' + avg.toFixed(3) + '</div><div class="stat-sub">centrati per estrazione (osservato)</div></div>' +
+      '<div><div class="stat-big" style="font-size:22px">' + expected.toFixed(3) + '</div><div class="stat-sub">centrati attesi dalla teoria</div></div>' +
       '<div><div class="stat-big" style="font-size:22px">' + count + '</div><div class="stat-sub">estrazioni verificate</div></div>' +
+    '</div>' +
+    '<div class="note" style="margin:14px 0 0">' +
+      '<strong>Intervallo di confidenza 95%:</strong> ' + lo.toFixed(3) + ' – ' + hi.toFixed(3) + ' centrati per estrazione. ' +
+      'Differenza dal valore teorico: ' + (avg - expected >= 0 ? '+' : '') + (avg - expected).toFixed(4) + ' (p = ' + pval.toFixed(3) + '). ' +
+      (sig ? '<strong>Scostamento statisticamente significativo.</strong>' : 'Nessuno scostamento significativo: il risultato è compatibile con il puro caso.') +
     '</div>';
+}
+
+/* ================= RENDER: ANALISI ================= */
+function normCdf(z){
+  var t = 1 / (1 + 0.2316419 * Math.abs(z));
+  var d = 0.3989423 * Math.exp(-z * z / 2);
+  var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  return z > 0 ? 1 - p : p;
+}
+
+function renderAnalysis(){
+  var A = window.LOTTO_ANALYSIS;
+  if (!A){ $('anVerdict').innerHTML = 'Dati di analisi non disponibili.'; return; }
+  var s = A.signal;
+  $('anVerdict').innerHTML =
+    '<strong>Verdetto dell’analisi.</strong> Su ' + s.n_tested + ' strategie confrontate su ' +
+    A.meta.backtest_n.toLocaleString('it-IT') + ' estrazioni per ruota, <strong>' + s.n_significant +
+    ' superano il test statistico</strong> (p &lt; 0,05). La migliore è “' + s.best_name + '” con un lift di ' +
+    s.best_lift.toFixed(4) + ' (p = ' + s.best_p.toFixed(3) + '). ' +
+    'Tutte le ' + A.chi2_summary.n_wheels + ' ruote risultano compatibili con un’urna uniforme. ' +
+    'Conclusione: <strong>nessun metodo sposta le probabilità</strong>. Le previsioni restano descrittive.';
+
+  var rows = '';
+  for (var i=0;i<A.backtest_top10.length;i++){
+    var r = A.backtest_top10[i];
+    var isCtl = r.name.indexOf('Casuale') === 0;
+    var sig = r.p_value < 0.05;
+    rows += '<tr' + (isCtl ? ' style="background:#faf8f2"' : '') + '>' +
+      '<td style="font-weight:650">' + esc(r.name) + '</td>' +
+      '<td class="num">' + r.mean.toFixed(4) + '</td>' +
+      '<td class="num" style="color:#6b7c8f">' + r.expected.toFixed(4) + '</td>' +
+      '<td class="num" style="font-weight:700;color:' + (r.lift > 1 ? '#1f8a70' : '#b3261e') + '">' + r.lift.toFixed(4) + '</td>' +
+      '<td class="num" style="font-size:12px">' + r.ci_low.toFixed(3) + ' – ' + r.ci_high.toFixed(3) + '</td>' +
+      '<td class="num">' + r.p_value.toFixed(3) + '</td>' +
+      '<td><span class="pill ' + (sig ? 'green' : 'grey') + '">' + (sig ? 'significativo' : 'come il caso') + '</span></td></tr>';
+  }
+  $('anStratTable').querySelector('tbody').innerHTML = rows;
+
+  rows = '';
+  for (var j=0;j<A.delay_buckets.length;j++){
+    var b = A.delay_buckets[j];
+    var hiTxt = b.hi > 1000 ? '∞' : b.hi;
+    var diff = (b.rate - A.p_single) * 100;
+    rows += '<tr><td>' + b.lo + ' – ' + hiTxt + '</td>' +
+      '<td class="num">' + b.total.toLocaleString('it-IT') + '</td>' +
+      '<td class="num" style="font-weight:700">' + (b.rate*100).toFixed(2) + '%</td>' +
+      '<td class="num" style="color:' + (Math.abs(diff) < 0.3 ? '#6b7c8f' : (diff > 0 ? '#1f8a70' : '#b3261e')) + '">' +
+      (diff >= 0 ? '+' : '') + diff.toFixed(2) + ' pp</td></tr>';
+  }
+  $('anDelayTable').querySelector('tbody').innerHTML = rows;
+
+  rows = '';
+  for (var k=0;k<A.ev.length;k++){
+    var e = A.ev[k];
+    rows += '<tr><td style="font-weight:650">' + esc(e.name) + '</td>' +
+      '<td class="num">' + (e.prob*100).toFixed(4) + '%</td>' +
+      '<td class="num">' + e.payout.toLocaleString('it-IT') + '×</td>' +
+      '<td class="num" style="font-weight:700;color:#b3261e">' + e.return_pct.toFixed(1) + '%</td>' +
+      '<td class="num" style="color:#b3261e">' + e.house_edge_pct.toFixed(1) + '%</td></tr>';
+  }
+  $('anEvTable').querySelector('tbody').innerHTML = rows;
+
+  rows = '';
+  for (var w in A.meta.wheels){
+    if (!A.meta.wheels.hasOwnProperty(w)) continue;
+    var v = A.meta.wheels[w];
+    rows += '<tr><td style="font-weight:650">' + w + '</td>' +
+      '<td class="num">' + v.n.toLocaleString('it-IT') + '</td>' +
+      '<td class="num">' + v.chi2.toFixed(1) + '</td>' +
+      '<td class="num">' + v.chi2_p.toFixed(3) + '</td>' +
+      '<td><span class="pill ' + (v.uniform ? 'green' : 'red') + '">' + (v.uniform ? 'uniforme' : 'scostamento') + '</span></td></tr>';
+  }
+  $('anChiTable').querySelector('tbody').innerHTML = rows;
+
+  rows = '';
+  var totObs = 0;
+  for (var q=0;q<A.dist_obs.length;q++) totObs += A.dist_obs[q];
+  for (var m=0;m<A.dist_obs.length;m++){
+    var obs = totObs ? A.dist_obs[m]/totObs : 0;
+    var exp = A.dist_exp[m];
+    var dd = (obs - exp) * 100;
+    rows += '<tr><td style="font-weight:650">' + m + '</td>' +
+      '<td class="num">' + (obs*100).toFixed(3) + '%</td>' +
+      '<td class="num" style="color:#6b7c8f">' + (exp*100).toFixed(3) + '%</td>' +
+      '<td class="num" style="color:' + (Math.abs(dd) < 0.1 ? '#6b7c8f' : (dd > 0 ? '#1f8a70' : '#b3261e')) + '">' +
+      (dd >= 0 ? '+' : '') + dd.toFixed(3) + ' pp</td></tr>';
+  }
+  $('anDistTable').querySelector('tbody').innerHTML = rows;
 }
 
 /* ================= RENDER: ARCHIVIO ================= */
@@ -1068,6 +1452,605 @@ function maybeAutoUpdate(){
   }
 }
 
+/* ================= SIMULAZIONE ================= */
+var SIM_PAYOUT = { estratto: 11.232, ambo: 250, terno: 4500 };
+var SIM_K = { estratto: 1, ambo: 2, terno: 3 };
+var SIM_LABEL = { estratto: 'Estratto', ambo: 'Ambo', terno: 'Terno' };
+var SIM_ART = { estratto: "l'estratto", ambo: "l'ambo", terno: 'il terno' };
+
+/* ================= METODO BUDGET 10 EURO ================= */
+var BUDGET = 10;
+var BUDGET_METHODS = {
+  copertura: {
+    name: 'Copertura ampia',
+    short: '10 numeri \u00d7 \u20ac1 in estratto',
+    desc: 'Dieci numeri diversi, un euro ciascuno, tutti giocati sull\u2019estratto. ' +
+          'Massima frequenza di vincita, importi piccoli.',
+    legs: [{ play:'estratto', k:1, stake:1, count:10 }]
+  },
+  bilanciato: {
+    name: 'Bilanciato',
+    short: '5 numeri \u00d7 \u20ac1 + 1 ambo da \u20ac5',
+    desc: 'Cinque numeri in estratto da un euro, pi\u00f9 un ambo da cinque euro sui due numeri successivi. ' +
+          'Compromesso tra frequenza e importo.',
+    legs: [{ play:'estratto', k:1, stake:1, count:5 }, { play:'ambo', k:2, stake:5, count:1 }]
+  },
+  concentrato: {
+    name: 'Concentrato',
+    short: '1 numero \u00d7 \u20ac10 in estratto',
+    desc: 'Tutti e dieci gli euro su un solo numero, il pi\u00f9 ritardatario. ' +
+          'Vincite rare e grandi, varianza massima.',
+    legs: [{ play:'estratto', k:1, stake:10, count:1 }]
+  }
+};
+
+// Elenco piatto dei "biglietti": ogni biglietto occupa una fetta della classifica
+function budgetTickets(methodKey){
+  var m = BUDGET_METHODS[methodKey];
+  var out = [], cursor = 0;
+  for (var i=0;i<m.legs.length;i++){
+    var L = m.legs[i];
+    for (var c=0;c<L.count;c++){
+      out.push({ play: L.play, k: L.k, stake: L.stake, from: cursor, to: cursor + L.k });
+      cursor += L.k;
+    }
+  }
+  return out;
+}
+
+// Ritorno atteso del metodo: somma di puntata x vincita x probabilit\u00e0
+function budgetTheo(methodKey){
+  var tickets = budgetTickets(methodKey), staked = 0, exp = 0;
+  for (var i=0;i<tickets.length;i++){
+    var t = tickets[i];
+    staked += t.stake;
+    exp += t.stake * SIM_PAYOUT[t.play] * probAll(t.k);
+  }
+  return { staked: staked, exp: exp, roi: staked > 0 ? exp/staked : 0 };
+}
+
+// Probabilit\u00e0 che almeno uno di m numeri distinti compaia nei 5 estratti
+function pAnyOf(m){
+  var num = 1, den = 1;
+  for (var i=0;i<5;i++){ num *= (90 - m - i); den *= (90 - i); }
+  return 1 - num/den;
+}
+
+// Probabilit\u00e0 di almeno una vincita per estrazione, per il metodo scelto
+function budgetHitProb(methodKey){
+  var m = BUDGET_METHODS[methodKey];
+  var pEstratto = 0, pAmbo = 0, nEstratto = 0;
+  for (var i=0;i<m.legs.length;i++){
+    var L = m.legs[i];
+    if (L.play === 'estratto') nEstratto += L.count * L.k;
+    if (L.play === 'ambo') pAmbo = 1 - (1 - pAmbo) * (1 - probAll(2));
+  }
+  if (nEstratto > 0) pEstratto = pAnyOf(nEstratto);
+  return 1 - (1 - pEstratto) * (1 - pAmbo);
+}
+
+function eur(v){
+  var neg = v < 0;
+  var s = Math.abs(v).toFixed(2).split('.');
+  s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return (neg ? '\u2212' : '') + '\u20ac ' + s[0] + ',' + s[1];
+}
+function pct(v){ return (v*100).toFixed(1).replace('.', ',') + '%'; }
+
+// PRNG deterministico: la riga "a caso" deve essere riproducibile
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// Probabilità che tutti i k numeri scelti escano nei 5 estratti
+function probAll(k){
+  var num = 1, den = 1;
+  for (var i=0;i<k;i++){ num *= (5-i); den *= (90-i); }
+  return num/den;
+}
+
+function simulate(wheel, play, stake, fromYear, mode){
+  var k = SIM_K[play], payout = SIM_PAYOUT[play];
+  var freq = new Array(91).fill(0), last = new Array(91).fill(-1);
+  var n = 0;
+  var rnd = mulberry32(20261208);
+  var months = {}, years = {};
+  var tot = { draws:0, staked:0, won:0, wins:0 };
+  var pool = [];
+  for (var x=1;x<=90;x++) pool.push(x);
+
+  for (var i=0;i<DRAWS.length;i++){
+    var r = DRAWS[i];
+    if (!r.r[wheel]) continue;
+    var nums = r.r[wheel];
+
+    if (n > 0 && (!fromYear || +r.d.slice(0,4) >= fromYear)){
+      var pick = [];
+      if (mode === 'random'){
+        var cp = pool.slice();
+        for (var q=0;q<k;q++){
+          var idx = Math.floor(rnd() * cp.length);
+          pick.push(cp[idx]); cp.splice(idx,1);
+        }
+      } else {
+        var expected = n * P;
+        var sdFreq = Math.sqrt(Math.max(expected*(1-P), 0.0001));
+        var scored = [];
+        for (var y=1;y<=90;y++){
+          var delay = last[y] < 0 ? n : (n - 1 - last[y]);
+          var zDelay = (delay - MEAN_DELAY) / SD_DELAY;
+          var zFreq = (freq[y] - expected) / sdFreq;
+          scored.push({ n: y, score: 0.6*zDelay + 0.4*(-zFreq) });
+        }
+        scored.sort(function(a,b){ return b.score - a.score; });
+        for (var z=0;z<k;z++) pick.push(scored[z].n);
+      }
+
+      var hits = 0;
+      for (var h=0;h<pick.length;h++){ if (nums.indexOf(pick[h]) >= 0) hits++; }
+      var win = (hits === k) ? stake * payout : 0;
+
+      var mk = r.d.slice(0,7), yk = r.d.slice(0,4);
+      if (!months[mk]) months[mk] = { draws:0, staked:0, won:0, wins:0 };
+      if (!years[yk]) years[yk] = { draws:0, staked:0, won:0, wins:0 };
+      months[mk].draws++; months[mk].staked += stake; months[mk].won += win; if (win>0) months[mk].wins++;
+      years[yk].draws++; years[yk].staked += stake; years[yk].won += win; if (win>0) years[yk].wins++;
+      tot.draws++; tot.staked += stake; tot.won += win; if (win>0) tot.wins++;
+    }
+
+    n++;
+    for (var w=0;w<nums.length;w++){ freq[nums[w]]++; last[nums[w]] = n-1; }
+  }
+  return { months: months, years: years, tot: tot };
+}
+
+// Simulazione con budget fisso di 10 euro per estrazione
+function simulateBudget(wheel, methodKey, fromYear, mode){
+  var tickets = budgetTickets(methodKey);
+  var freq = new Array(91).fill(0), last = new Array(91).fill(-1);
+  var n = 0;
+  var rnd = mulberry32(20261208);
+  var months = {}, years = {};
+  var tot = { draws:0, staked:0, won:0, wins:0, tickets:0 };
+  var pool = [];
+  for (var x=1;x<=90;x++) pool.push(x);
+
+  for (var i=0;i<DRAWS.length;i++){
+    var r = DRAWS[i];
+    if (!r.r[wheel]) continue;
+    var nums = r.r[wheel];
+
+    if (n > 0 && (!fromYear || +r.d.slice(0,4) >= fromYear)){
+      var ranking = [];
+      if (mode === 'random'){
+        var cp = pool.slice();
+        for (var q=0;q<cp.length;q++){
+          var idx = q + Math.floor(rnd() * (cp.length - q));
+          var tmp = cp[q]; cp[q] = cp[idx]; cp[idx] = tmp;
+        }
+        ranking = cp;
+      } else {
+        var expected = n * P;
+        var sdFreq = Math.sqrt(Math.max(expected*(1-P), 0.0001));
+        var scored = [];
+        for (var y=1;y<=90;y++){
+          var delay = last[y] < 0 ? n : (n - 1 - last[y]);
+          var zDelay = (delay - MEAN_DELAY) / SD_DELAY;
+          var zFreq = (freq[y] - expected) / sdFreq;
+          scored.push({ n: y, score: 0.6*zDelay + 0.4*(-zFreq) });
+        }
+        scored.sort(function(a,b){ return b.score - a.score; });
+        for (var z=0;z<scored.length;z++) ranking.push(scored[z].n);
+      }
+
+      var staked = 0, won = 0, wins = 0;
+      for (var t=0;t<tickets.length;t++){
+        var tk = tickets[t];
+        var pick = ranking.slice(tk.from, tk.to);
+        var hits = 0;
+        for (var h=0;h<pick.length;h++){ if (nums.indexOf(pick[h]) >= 0) hits++; }
+        staked += tk.stake;
+        if (hits === tk.k){ won += tk.stake * SIM_PAYOUT[tk.play]; wins++; }
+      }
+
+      var mk = r.d.slice(0,7), yk = r.d.slice(0,4);
+      if (!months[mk]) months[mk] = { draws:0, staked:0, won:0, wins:0 };
+      if (!years[yk]) years[yk] = { draws:0, staked:0, won:0, wins:0 };
+      months[mk].draws++; months[mk].staked += staked; months[mk].won += won; months[mk].wins += wins;
+      years[yk].draws++; years[yk].staked += staked; years[yk].won += won; years[yk].wins += wins;
+      tot.draws++; tot.staked += staked; tot.won += won; tot.wins += wins; tot.tickets += tickets.length;
+    }
+
+    n++;
+    for (var w=0;w<nums.length;w++){ freq[nums[w]]++; last[nums[w]] = n-1; }
+  }
+  return { months: months, years: years, tot: tot };
+}
+
+function simRow(label, o, bold){
+  var net = o.won - o.staked;
+  var roi = o.staked > 0 ? o.won / o.staked : 0;
+  return '<tr' + (bold ? ' style="background:#faf8f2;font-weight:700"' : '') + '>' +
+    '<td style="font-weight:650">' + esc(label) + '</td>' +
+    '<td class="num">' + o.draws.toLocaleString('it-IT') + '</td>' +
+    '<td class="num">' + eur(o.staked) + '</td>' +
+    '<td class="num">' + eur(o.won) + '</td>' +
+    '<td class="num" style="font-weight:700;color:' + (net >= 0 ? '#1f8a70' : '#b3261e') + '">' + eur(net) + '</td>' +
+    '<td class="num">' + pct(roi) + '</td>' +
+    '<td class="num">' + o.wins.toLocaleString('it-IT') + '</td></tr>';
+}
+
+function renderSim(){
+  var wheel = $('simWheel').value;
+  var play = $('simPlay').value;
+  var stake = parseFloat($('simStake').value);
+  var yr = $('simYear').value;
+  var fromYear = (yr === 'all') ? 0 : parseInt(yr, 10);
+
+  var all = simulate(wheel, play, stake, 0, 'method');
+  var per = fromYear ? simulate(wheel, play, stake, fromYear, 'method') : all;
+  var rnd = simulate(wheel, play, stake, fromYear, 'random');
+
+  var t = per.tot;
+  var net = t.won - t.staked;
+  var roi = t.staked > 0 ? t.won / t.staked : 0;
+
+  $('simCards').innerHTML =
+    '<div class="card"><h3>Totale puntato</h3>' +
+      '<div class="stat-big">' + eur(t.staked) + '</div>' +
+      '<div class="stat-sub">' + t.draws.toLocaleString('it-IT') + ' estrazioni \u00b7 ' + eur(stake) + ' a estrazione</div></div>' +
+    '<div class="card"><h3>Totale vinto</h3>' +
+      '<div class="stat-big">' + eur(t.won) + '</div>' +
+      '<div class="stat-sub">' + t.wins.toLocaleString('it-IT') + ' vincite su ' + t.draws.toLocaleString('it-IT') + ' giocate</div></div>' +
+    '<div class="card"><h3>Saldo netto</h3>' +
+      '<div class="stat-big" style="color:' + (net >= 0 ? '#1f8a70' : '#b3261e') + '">' + eur(net) + '</div>' +
+      '<div class="stat-sub">ritorno ' + pct(roi) + ' del puntato</div></div>';
+
+  // ---- mensile ----
+  var keys = Object.keys(per.months).sort();
+  var rows = '';
+  for (var i=0;i<keys.length;i++){
+    var mk = keys[i], o = per.months[mk];
+    var mn = MESI_N[parseInt(mk.slice(5,7),10)];
+    rows += simRow(mn.charAt(0).toUpperCase() + mn.slice(1) + ' ' + mk.slice(0,4), o, false);
+  }
+  rows += simRow('Totale', t, true);
+  $('simMonthTable').querySelector('tbody').innerHTML = rows;
+  $('simMonthHint').textContent = (fromYear ? 'Anno ' + fromYear : 'Tutto l\u2019archivio') +
+    ' \u00b7 ' + keys.length + ' mesi \u00b7 ' + SIM_LABEL[play] + ' su ' + wheel;
+
+  // ---- annuale ----
+  var ykeys = Object.keys(all.years).sort().reverse();
+  var yrows = '';
+  for (var j=0;j<ykeys.length;j++){
+    yrows += simRow(ykeys[j], all.years[ykeys[j]], false);
+  }
+  yrows += simRow('Totale archivio', all.tot, true);
+  $('simYearTable').querySelector('tbody').innerHTML = yrows;
+
+  // ---- confronto ----
+  var rnet = rnd.tot.won - rnd.tot.staked;
+  var rroi = rnd.tot.staked > 0 ? rnd.tot.won / rnd.tot.staked : 0;
+  $('simCmpTable').querySelector('tbody').innerHTML =
+    '<tr><td style="font-weight:650">Metodo dell\u2019app (pi\u00f9 ritardatari)</td>' +
+      '<td class="num">' + eur(t.staked) + '</td><td class="num">' + eur(t.won) + '</td>' +
+      '<td class="num" style="font-weight:700;color:' + (net >= 0 ? '#1f8a70' : '#b3261e') + '">' + eur(net) + '</td>' +
+      '<td class="num">' + pct(roi) + '</td><td class="num">' + t.wins.toLocaleString('it-IT') + '</td></tr>' +
+    '<tr><td style="font-weight:650">Numeri a caso (controllo)</td>' +
+      '<td class="num">' + eur(rnd.tot.staked) + '</td><td class="num">' + eur(rnd.tot.won) + '</td>' +
+      '<td class="num" style="font-weight:700;color:' + (rnet >= 0 ? '#1f8a70' : '#b3261e') + '">' + eur(rnet) + '</td>' +
+      '<td class="num">' + pct(rroi) + '</td><td class="num">' + rnd.tot.wins.toLocaleString('it-IT') + '</td></tr>';
+
+  // ---- verdetto ----
+  var theo = SIM_PAYOUT[play] * probAll(SIM_K[play]);
+  var diff = (roi - rroi) * 100;
+  var small = t.wins < 30;
+  var saldoTxt = net < 0
+    ? 'Il saldo è <strong>negativo</strong>: il margine del banco è strutturale, non dipende da come si scelgono i numeri.'
+    : 'In questo periodo il saldo è <strong>positivo</strong>, ma con ' + t.wins.toLocaleString('it-IT') +
+      ' vincite è un esito compatibile con la fortuna, non con un vantaggio: sul lungo periodo il margine del banco resta.';
+  $('simVerdict').innerHTML =
+    '<strong>Verdetto della simulazione.</strong> Su ' + t.draws.toLocaleString('it-IT') +
+    ' estrazioni il metodo dell\u2019app ha restituito <strong>' + pct(roi) + '</strong> di quanto puntato, ' +
+    'contro il <strong>' + pct(theo) + '</strong> che la matematica del Lotto prevede per ' + SIM_ART[play] +
+    ' e il <strong>' + pct(rroi) + '</strong> ottenuto dai numeri a caso. ' +
+    'Differenza metodo\u2013caso: ' + (diff >= 0 ? '+' : '') + diff.toFixed(1).replace('.', ',') + ' punti percentuali. ' +
+    (small ? '<em>Attenzione al campione:</em> con solo ' + t.wins.toLocaleString('it-IT') +
+      ' vincite lo scarto dal valore teorico è in gran parte rumore, non merito o demerito del metodo. ' : '') +
+    saldoTxt + ' Questa simulazione non è un consiglio di gioco.';
+}
+
+/* ================= METODO BUDGET 10 EURO: RENDER ================= */
+function renderBudget(){
+  var wheel = $('budWheel').value;
+  var methodKey = $('budMethod').value;
+  var yr = $('budYear').value;
+  var fromYear = (yr === 'all') ? 0 : parseInt(yr, 10);
+
+  var per = simulateBudget(wheel, methodKey, fromYear, 'method');
+  var all = fromYear ? simulateBudget(wheel, methodKey, 0, 'method') : per;
+  var t = per.tot;
+  var net = t.won - t.staked;
+  var roi = t.staked > 0 ? t.won / t.staked : 0;
+  var theo = budgetTheo(methodKey);
+  var hitP = budgetHitProb(methodKey);
+
+  // ---- scheda del metodo ----
+  var m = BUDGET_METHODS[methodKey];
+  var legRows = '';
+  for (var i=0;i<m.legs.length;i++){
+    var L = m.legs[i];
+    legRows += '<tr><td style="font-weight:650">' + SIM_LABEL[L.play] + '</td>' +
+      '<td class="num">' + L.count + '</td>' +
+      '<td class="num">' + eur(L.stake) + '</td>' +
+      '<td class="num">' + eur(L.stake * L.count) + '</td>' +
+      '<td class="num">' + pct(SIM_PAYOUT[L.play] * probAll(L.k)) + '</td></tr>';
+  }
+  $('budSheet').innerHTML =
+    '<h3>Come si distribuiscono i &euro;10 &mdash; ' + esc(m.name) + '</h3>' +
+    '<p style="font-size:13px;color:#3d4d5e;line-height:1.7;margin:0 0 14px">' + esc(m.desc) + '</p>' +
+    '<div class="tbl-wrap"><table><thead><tr><th>Giocata</th><th>Quanti</th><th>Puntata</th><th>Totale</th><th>Prob. vincita</th></tr></thead><tbody>' +
+    legRows +
+    '<tr style="background:#faf8f2;font-weight:700"><td>Totale a estrazione</td><td class="num">&mdash;</td><td class="num">&mdash;</td>' +
+    '<td class="num">' + eur(theo.staked) + '</td><td class="num">' + pct(hitP) + ' almeno una</td></tr>' +
+    '</tbody></table></div>' +
+    '<p style="font-size:12.5px;color:#6b7c8f;margin:12px 0 0;line-height:1.6">' +
+    'Ritorno atteso dello schema: <strong>' + pct(theo.roi) + '</strong> del puntato. ' +
+    'La probabilit&agrave; di almeno una vincita per estrazione &egrave; <strong>' + pct(hitP) + '</strong>, ' +
+    'ma una vincita non basta a chiudere in positivo: il valore atteso resta sotto il puntato.</p>';
+
+  // ---- card saldo ----
+  $('budCards').innerHTML =
+    '<div class="card"><h3>Totale puntato</h3>' +
+      '<div class="stat-big">' + eur(t.staked) + '</div>' +
+      '<div class="stat-sub">' + t.draws.toLocaleString('it-IT') + ' estrazioni \u00b7 ' + eur(BUDGET) + ' a estrazione</div></div>' +
+    '<div class="card"><h3>Totale vinto</h3>' +
+      '<div class="stat-big">' + eur(t.won) + '</div>' +
+      '<div class="stat-sub">' + t.wins.toLocaleString('it-IT') + ' vincite su ' + t.draws.toLocaleString('it-IT') + ' estrazioni</div></div>' +
+    '<div class="card"><h3>Saldo netto</h3>' +
+      '<div class="stat-big" style="color:' + (net >= 0 ? '#1f8a70' : '#b3261e') + '">' + eur(net) + '</div>' +
+      '<div class="stat-sub">ritorno ' + pct(roi) + ' \u00b7 atteso ' + pct(theo.roi) + '</div></div>';
+
+  // ---- mensile ----
+  var keys = Object.keys(per.months).sort();
+  var rows = '';
+  for (var k=0;k<keys.length;k++){
+    var mk = keys[k], o = per.months[mk];
+    var mn = MESI_N[parseInt(mk.slice(5,7),10)];
+    rows += simRow(mn.charAt(0).toUpperCase() + mn.slice(1) + ' ' + mk.slice(0,4), o, false);
+  }
+  rows += simRow('Totale', t, true);
+  $('budMonthTable').querySelector('tbody').innerHTML = rows;
+  $('budMonthHint').textContent = (fromYear ? 'Anno ' + fromYear : 'Tutto l\u2019archivio') +
+    ' \u00b7 ' + keys.length + ' mesi \u00b7 ' + m.name + ' su ' + wheel;
+
+  // ---- annuale ----
+  var ykeys = Object.keys(all.years).sort().reverse();
+  var yrows = '';
+  for (var j=0;j<ykeys.length;j++){ yrows += simRow(ykeys[j], all.years[ykeys[j]], false); }
+  yrows += simRow('Totale archivio', all.tot, true);
+  $('budYearTable').querySelector('tbody').innerHTML = yrows;
+
+  // ---- confronto tre schemi ----
+  var cmp = '';
+  var order = ['copertura','bilanciato','concentrato'];
+  for (var c=0;c<order.length;c++){
+    var key = order[c];
+    var r = (key === methodKey) ? per : simulateBudget(wheel, key, fromYear, 'method');
+    var rt = r.tot;
+    var rnet = rt.won - rt.staked;
+    var rroi = rt.staked > 0 ? rt.won / rt.staked : 0;
+    var per100 = rt.draws > 0 ? (rt.wins / rt.draws * 100) : 0;
+    var isSel = (key === methodKey);
+    cmp += '<tr' + (isSel ? ' style="background:#eef4fb"' : '') + '>' +
+      '<td style="font-weight:650">' + (isSel ? '\u25b8 ' : '') + esc(BUDGET_METHODS[key].name) + '</td>' +
+      '<td class="num">' + eur(rt.staked) + '</td>' +
+      '<td class="num">' + eur(rt.won) + '</td>' +
+      '<td class="num" style="font-weight:700;color:' + (rnet >= 0 ? '#1f8a70' : '#b3261e') + '">' + eur(rnet) + '</td>' +
+      '<td class="num">' + pct(rroi) + '</td>' +
+      '<td class="num">' + rt.wins.toLocaleString('it-IT') + '</td>' +
+      '<td class="num">' + per100.toFixed(1).replace('.', ',') + '</td></tr>';
+  }
+  $('budCmpTable').querySelector('tbody').innerHTML = cmp;
+
+  // ---- verdetto ----
+  var diff = (roi - theo.roi) * 100;
+  var small = t.wins < 30;
+  $('budVerdict').innerHTML =
+    '<strong>Verdetto sul budget di &euro;10.</strong> Con lo schema <em>' + esc(m.name) + '</em> su ' +
+    t.draws.toLocaleString('it-IT') + ' estrazioni hai puntato <strong>' + eur(t.staked) + '</strong>, ' +
+    'vinto <strong>' + eur(t.won) + '</strong> e chiuso a <strong>' + eur(net) + '</strong> ' +
+    '(ritorno ' + pct(roi) + ' contro il ' + pct(theo.roi) + ' atteso). ' +
+    'Scarto: ' + (diff >= 0 ? '+' : '') + diff.toFixed(1).replace('.', ',') + ' punti percentuali. ' +
+    (small ? '<em>Campione piccolo:</em> con ' + t.wins.toLocaleString('it-IT') +
+      ' vincite lo scarto &egrave; in gran parte rumore. ' : '') +
+    'Aumentare il budget non cambia il ritorno atteso: cambia solo quanto si perde in valore assoluto. ' +
+    'Questa simulazione non &egrave; un consiglio di gioco.';
+}
+
+/* ================= VINCITE 3 ANNI ================= */
+var WINS_PAGE = 100;
+var winsState = { page: 0, rows: [], wheels: {}, tot: null };
+
+function isoMinusYears(iso, years){
+  var p = iso.split('-');
+  var y = parseInt(p[0],10) - years;
+  var m = parseInt(p[1],10), d = parseInt(p[2],10);
+  // 29 febbraio -> 28 febbraio se l'anno di arrivo non e' bisestile
+  var dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  if (d > dim) d = dim;
+  return y + '-' + (m<10?'0':'') + m + '-' + (d<10?'0':'') + d;
+}
+
+function computeWins(play, stake){
+  var k = SIM_K[play], payout = SIM_PAYOUT[play];
+  var lastIso = DRAWS[DRAWS.length-1].d;
+  var fromIso = isoMinusYears(lastIso, 3);
+
+  var st = {};
+  for (var w=0; w<RUOTE.length; w++){
+    st[RUOTE[w]] = { freq: new Array(91).fill(0), last: new Array(91).fill(-1), n: 0,
+                     draws:0, staked:0, won:0, wins:0 };
+  }
+  var rows = [];
+  var tot = { draws:0, staked:0, won:0, wins:0 };
+
+  for (var i=0;i<DRAWS.length;i++){
+    var r = DRAWS[i];
+    var inWin = r.d >= fromIso;
+    for (var wi=0; wi<RUOTE.length; wi++){
+      var wheel = RUOTE[wi];
+      var nums = r.r[wheel];
+      if (!nums) continue;
+      var s = st[wheel];
+
+      if (inWin && s.n > 0){
+        var expected = s.n * P;
+        var sdFreq = Math.sqrt(Math.max(expected*(1-P), 0.0001));
+        var scored = [];
+        for (var y=1;y<=90;y++){
+          var delay = s.last[y] < 0 ? s.n : (s.n - 1 - s.last[y]);
+          var zDelay = (delay - MEAN_DELAY) / SD_DELAY;
+          var zFreq = (s.freq[y] - expected) / sdFreq;
+          scored.push({ n: y, score: 0.6*zDelay + 0.4*(-zFreq) });
+        }
+        scored.sort(function(a,b){ return b.score - a.score; });
+        var pick = [];
+        for (var z=0;z<k;z++) pick.push(scored[z].n);
+        pick.sort(function(a,b){ return a-b; });
+
+        var hits = 0;
+        for (var h=0;h<pick.length;h++){ if (nums.indexOf(pick[h]) >= 0) hits++; }
+        var win = (hits === k) ? stake * payout : 0;
+
+        rows.push({ d: r.d, n: r.n, wheel: wheel, pick: pick, nums: nums.slice().sort(function(a,b){return a-b;}),
+                    hits: hits, win: win, net: win - stake });
+
+        s.draws++; s.staked += stake; s.won += win; if (win>0) s.wins++;
+        tot.draws++; tot.staked += stake; tot.won += win; if (win>0) tot.wins++;
+      }
+
+      s.n++;
+      for (var q=0;q<nums.length;q++){ s.freq[nums[q]]++; s.last[nums[q]] = s.n-1; }
+    }
+  }
+  return { rows: rows, wheels: st, tot: tot, fromIso: fromIso, toIso: lastIso };
+}
+
+function renderWins(){
+  var play = $('winsPlay').value;
+  var stake = parseFloat($('winsStake').value);
+  var wheel = $('winsWheel').value;
+
+  var res = computeWins(play, stake);
+  winsState.rows = res.rows;
+  winsState.wheels = res.wheels;
+  winsState.tot = res.tot;
+  winsState.page = 0;
+
+  var t = res.tot;
+  var net = t.won - t.staked;
+  var roi = t.staked > 0 ? t.won / t.staked : 0;
+  var theo = SIM_PAYOUT[play] * probAll(SIM_K[play]);
+
+  $('winsCards').innerHTML =
+    '<div class="card"><h3>Totale puntato</h3>' +
+      '<div class="stat-big">' + eur(t.staked) + '</div>' +
+      '<div class="stat-sub">' + t.draws.toLocaleString('it-IT') + ' giocate \u00b7 11 ruote \u00b7 ' + eur(stake) + ' per ruota</div></div>' +
+    '<div class="card"><h3>Totale vinto</h3>' +
+      '<div class="stat-big">' + eur(t.won) + '</div>' +
+      '<div class="stat-sub">' + t.wins.toLocaleString('it-IT') + ' vincite su ' + t.draws.toLocaleString('it-IT') + ' giocate</div></div>' +
+    '<div class="card"><h3>Saldo netto</h3>' +
+      '<div class="stat-big" style="color:' + (net >= 0 ? '#1f8a70' : '#b3261e') + '">' + eur(net) + '</div>' +
+      '<div class="stat-sub">ritorno ' + pct(roi) + ' \u00b7 atteso ' + pct(theo) + '</div></div>';
+
+  // ---- riepilogo per ruota ----
+  var wrows = '';
+  for (var i=0;i<RUOTE.length;i++){
+    var w = RUOTE[i], o = res.wheels[w];
+    var isSel = (w === wheel);
+    var wnet = o.won - o.staked;
+    var wroi = o.staked > 0 ? o.won / o.staked : 0;
+    wrows += '<tr' + (isSel ? ' style="background:#eef4fb"' : '') + '>' +
+      '<td style="font-weight:650">' + (isSel ? '\u25b8 ' : '') + esc(w) + '</td>' +
+      '<td class="num">' + o.draws.toLocaleString('it-IT') + '</td>' +
+      '<td class="num">' + eur(o.staked) + '</td>' +
+      '<td class="num">' + eur(o.won) + '</td>' +
+      '<td class="num" style="font-weight:700;color:' + (wnet >= 0 ? '#1f8a70' : '#b3261e') + '">' + eur(wnet) + '</td>' +
+      '<td class="num">' + pct(wroi) + '</td>' +
+      '<td class="num">' + o.wins.toLocaleString('it-IT') + '</td></tr>';
+  }
+  wrows += simRow('Totale 11 ruote', t, true);
+  $('winsWheelTable').querySelector('tbody').innerHTML = wrows;
+  $('winsWheelHint').textContent = 'dal ' + fmtDate(res.fromIso) + ' al ' + fmtDate(res.toIso) +
+    ' \u00b7 ' + SIM_LABEL[play];
+
+  // ---- dettaglio data per data (filtrato per ruota) ----
+  var filtered = [];
+  for (var j=0;j<res.rows.length;j++){ if (res.rows[j].wheel === wheel) filtered.push(res.rows[j]); }
+  winsState.filtered = filtered;
+  renderWinsPage();
+
+  // ---- verdetto ----
+  var diff = (roi - theo) * 100;
+  $('winsVerdict').innerHTML =
+    '<strong>Verdetto.</strong> Su ' + t.draws.toLocaleString('it-IT') + ' giocate negli ultimi 3 anni il metodo ' +
+    'ha restituito <strong>' + pct(roi) + '</strong> del puntato, contro il <strong>' + pct(theo) + '</strong> ' +
+    'atteso dalla matematica del Lotto per ' + SIM_ART[play] + '. Scarto: ' +
+    (diff >= 0 ? '+' : '') + diff.toFixed(1).replace('.', ',') + ' punti percentuali. ' +
+    (t.wins < 30 ? '<em>Campione piccolo:</em> con ' + t.wins.toLocaleString('it-IT') +
+      ' vincite lo scarto \u00e8 in gran parte rumore. ' : '') +
+    'Il saldo negativo \u00e8 il margine del banco, non un errore del metodo. Questa simulazione non \u00e8 un consiglio di gioco.';
+}
+
+function renderWinsPage(){
+  var rows = winsState.filtered || [];
+  var pages = Math.max(1, Math.ceil(rows.length / WINS_PAGE));
+  if (winsState.page >= pages) winsState.page = pages - 1;
+  if (winsState.page < 0) winsState.page = 0;
+  var start = winsState.page * WINS_PAGE;
+  var end = Math.min(start + WINS_PAGE, rows.length);
+
+  var html = '';
+  for (var i=start;i<end;i++){
+    var o = rows[i];
+    html += '<tr>' +
+      '<td style="font-weight:650;white-space:nowrap">' + fmtDate(o.d) + '</td>' +
+      '<td class="num">' + o.n + '</td>' +
+      '<td style="font-weight:650">' + o.wheel + '</td>' +
+      '<td class="num" style="font-family:ui-monospace,monospace">' + o.pick.join(' \u00b7 ') + '</td>' +
+      '<td class="num" style="font-family:ui-monospace,monospace;color:#6b7c8f">' + o.nums.join(' \u00b7 ') + '</td>' +
+      '<td class="num">' + o.hits + '/' + o.pick.length + '</td>' +
+      '<td class="num" style="font-weight:700;color:' + (o.win > 0 ? '#1f8a70' : '#9aa7b4') + '">' + eur(o.win) + '</td>' +
+      '<td class="num" style="color:' + (o.net >= 0 ? '#1f8a70' : '#b3261e') + '">' + eur(o.net) + '</td>' +
+      '</tr>';
+  }
+  if (!html) html = '<tr><td colspan="8" style="text-align:center;color:#6b7c8f;padding:24px">Nessuna estrazione nel periodo per questa ruota.</td></tr>';
+  $('winsTable').querySelector('tbody').innerHTML = html;
+
+  $('winsRowHint').textContent = rows.length.toLocaleString('it-IT') + ' estrazioni \u00b7 pagina ' +
+    (winsState.page+1) + ' di ' + pages;
+
+  $('winsPager').innerHTML =
+    '<span style="font-size:12.5px;color:#6b7c8f">Righe ' + (rows.length ? (start+1) : 0) + '\u2013' + end +
+      ' di ' + rows.length.toLocaleString('it-IT') + '</span>' +
+    '<span style="display:flex;gap:8px">' +
+      '<button class="btn" id="winsPrev" ' + (winsState.page === 0 ? 'disabled' : '') +
+        ' style="padding:7px 14px;border-radius:8px;border:1px solid #d8dee6;background:#fff;font-size:12.5px;font-weight:650;cursor:pointer">\u2190 Precedente</button>' +
+      '<button class="btn" id="winsNext" ' + (winsState.page >= pages-1 ? 'disabled' : '') +
+        ' style="padding:7px 14px;border-radius:8px;border:1px solid #d8dee6;background:#fff;font-size:12.5px;font-weight:650;cursor:pointer">Successiva \u2192</button>' +
+    '</span>';
+
+  var pv = $('winsPrev'), nx = $('winsNext');
+  if (pv) pv.addEventListener('click', function(){ winsState.page--; renderWinsPage(); });
+  if (nx) nx.addEventListener('click', function(){ winsState.page++; renderWinsPage(); });
+}
+
 /* ================= BOOT ================= */
 var booted = false;
 
@@ -1077,9 +2060,15 @@ function fillSelects(){
   $('predWheel').innerHTML = opts;
   $('archWheel').innerHTML = opts;
   $('statWheel').innerHTML = opts;
+  $('simWheel').innerHTML = opts;
+  $('winsWheel').innerHTML = opts;
+  $('budWheel').innerHTML = opts;
   $('predWheel').value = 'BARI';
   $('archWheel').value = 'BARI';
   $('statWheel').value = 'BARI';
+  $('simWheel').value = 'BARI';
+  $('winsWheel').value = 'BARI';
+  $('budWheel').value = 'BARI';
 
   var years = {};
   for (var j=0;j<DRAWS.length;j++) years[DRAWS[j].d.slice(0,4)] = true;
@@ -1088,6 +2077,13 @@ function fillSelects(){
   for (var k=0;k<list.length;k++){ yo += '<option value="' + list[k] + '">' + list[k] + '</option>'; }
   $('archYear').innerHTML = yo;
   $('archYear').value = list[0];
+
+  var sy = '<option value="all">Tutto l\u2019archivio</option>';
+  for (var m=0;m<list.length;m++){ sy += '<option value="' + list[m] + '">' + list[m] + '</option>'; }
+  $('simYear').innerHTML = sy;
+  $('simYear').value = list[0];
+  $('budYear').innerHTML = sy;
+  $('budYear').value = list[0];
 }
 
 function refreshAll(){
@@ -1136,6 +2132,10 @@ $('nav').addEventListener('click', function(e){
   if (v === 'arch') renderArch();
   if (v === 'stats') renderStats();
   if (v === 'update') renderUpdCards();
+  if (v === 'analysis') renderAnalysis();
+  if (v === 'sim') renderSim();
+  if (v === 'wins') renderWins();
+  if (v === 'budget') renderBudget();
 });
 
 $('predWheel').addEventListener('change', renderPred);
@@ -1145,6 +2145,18 @@ $('archWheel').addEventListener('change', renderArch);
 $('archSearch').addEventListener('input', renderArch);
 $('statWheel').addEventListener('change', renderStats);
 $('statFrom').addEventListener('change', renderStats);
+$('simWheel').addEventListener('change', renderSim);
+$('simPlay').addEventListener('change', renderSim);
+$('simStake').addEventListener('change', renderSim);
+$('simYear').addEventListener('change', renderSim);
+$('simRun').addEventListener('click', renderSim);
+$('winsPlay').addEventListener('change', renderWins);
+$('winsStake').addEventListener('change', renderWins);
+$('winsWheel').addEventListener('change', renderWins);
+$('budWheel').addEventListener('change', renderBudget);
+$('budMethod').addEventListener('change', renderBudget);
+$('budYear').addEventListener('change', renderBudget);
+$('budRun').addEventListener('click', renderBudget);
 
 $('predCsv').addEventListener('click', function(){
   var wheel = $('predWheel').value;
